@@ -99,4 +99,22 @@ class HabitViewModel extends ChangeNotifier {
     final validCompletions = completedIds.where((id) => _habits.any((h) => h.id == id && !h.isArchived)).length;
     return validCompletions / activeCount;
   }
+  bool isHabitCompletedOnDate(String habitId, DateTime date) {
+    final key = _getDateKey(date);
+    return _completionRepository.getCompletedHabitIds(key).contains(habitId);
+  }
+
+  Future<void> toggleCompletionOnDate(String habitId, DateTime date) async {
+    final key = _getDateKey(date);
+    await _completionRepository.toggleCompletion(key, habitId);
+    // If the toggled date is the currently selected date, update local state too
+    if (isSameDay(date, _selectedDate)) {
+      _loadCompletionForDate(_selectedDate);
+    }
+    notifyListeners();
+  }
+
+  bool isSameDay(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
 }

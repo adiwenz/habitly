@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -8,7 +9,7 @@ import '../utils/app_colors.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/confetti_overlay.dart';
 import 'add_habit_screen.dart';
-import 'month_screen.dart';
+import 'habit_grid_screen.dart'; // Import the new grid screen
 import 'package:google_fonts/google_fonts.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -57,6 +58,16 @@ class _HomeScreenState extends State<HomeScreen> {
           backgroundColor: AppColors.background,
           body: Stack(
             children: [
+              // Background Image
+              Positioned.fill(
+                child: Opacity(
+                  opacity: 0.8,
+                  child: Image.asset(
+                    'assets/rainbow_splash.png',
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
               SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -65,8 +76,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       const SizedBox(height: 16),
                       _buildHeader(context, viewModel),
-                      const SizedBox(height: 32), // Increased spacing
-                      _buildWeekRow(context, viewModel),
                       const SizedBox(height: 24),
                       Expanded(
                         child: _buildHabitList(context, viewModel),
@@ -88,9 +97,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         MaterialPageRoute(builder: (_) => const AddHabitScreen()),
                       );
                     },
-                    backgroundColor: AppColors.primary, // Vibrant pink for Add button
-                    foregroundColor: Colors.white,
-                    label: const Text("Add Habit"),
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.primary,
+                    label: Text("Add Habit", style: GoogleFonts.nunito(fontWeight: FontWeight.bold)),
                     icon: const Icon(Icons.add),
                   ),
                 ),
@@ -112,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Text(
               DateFormat('EEEE, MMM d').format(viewModel.selectedDate),
               style: GoogleFonts.nunito(
-                color: AppColors.textSecondary,
+                color: Colors.white70,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -120,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Text(
               "Your Habits",
               style: GoogleFonts.nunito(
-                color: AppColors.textPrimary,
+                color: Colors.white,
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
               ),
@@ -129,89 +138,15 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         IconButton(
           onPressed: () {
+            // Updated navigation to HabitGridScreen
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const MonthScreen()),
+              MaterialPageRoute(builder: (_) => const HabitGridScreen()),
             );
           },
-          icon: const Icon(Icons.calendar_month_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.calendar_month_rounded, color: Colors.white),
         ),
       ],
-    );
-  }
-
-  Widget _buildWeekRow(BuildContext context, HabitViewModel viewModel) {
-    // Generate dates for the week surrounding selectedDate (or just this current week?)
-    // Requirement: "This Week". Usually implies current week (Mon-Sun) or rolling 7 days.
-    // Let's do a rolling window centered or starting from mostly today? 
-    // Simplest: Show the week containing the selected date.
-    
-    final date = viewModel.selectedDate;
-    // Find Monday of this week
-    final monday = date.subtract(Duration(days: date.weekday - 1));
-    
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: List.generate(7, (index) {
-        final dayDate = monday.add(Duration(days: index));
-        final isSelected = isSameDay(dayDate, viewModel.selectedDate);
-        final isToday = isSameDay(dayDate, DateTime.now());
-        
-        final progress = viewModel.getCompletionProgress(dayDate);
-        final dayColor = AppColors.weekRainbow[index % AppColors.weekRainbow.length];
-        
-        return GestureDetector(
-          onTap: () => viewModel.selectDate(dayDate),
-          child: Column(
-            children: [
-              Container(
-                decoration: isSelected
-                    ? BoxDecoration(
-                        border: Border.all(
-                            color: dayColor, 
-                            width: 2
-                        ),
-                        borderRadius: BorderRadius.circular(50),
-                      )
-                    : null,
-                padding: const EdgeInsets.all(4),
-                child: ProgressRing(
-                  progress: progress,
-                  backgroundColor: dayColor.withOpacity(0.5),
-                  color: dayColor,
-                  // Req: "Ring progress uses a gradient tint derived from the habit colors OR a single bright accent"
-                  // Let's use a nice accent color, maybe dependent on progress or just static.
-                  // Static for week row often looks cleaner. Let's use blue or primary text.
-                  // Actually, let's use a dynamic color if possible, or just a nice teal.
-                  // "This Week" row usually shows general completion. 
-                  // Let's use AppColors.palette[4] (Indigo) or similar.
-                  size: 40,
-                  strokeWidth: 4,
-                  child: Text(
-                    DateFormat('d').format(dayDate),
-                    style: GoogleFonts.nunito(
-                      color: isSelected 
-                          ? dayColor 
-                          : AppColors.textSecondary,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                DateFormat('E').format(dayDate).substring(0, 1),
-                style: GoogleFonts.nunito(
-                  color: isSelected 
-                      ? dayColor 
-                      : AppColors.textSecondary,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-        );
-      }),
     );
   }
 
@@ -248,77 +183,122 @@ class _HomeScreenState extends State<HomeScreen> {
         final isCompleted = viewModel.isHabitCompleted(habit.id);
         final color = Color(habit.color);
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12.0),
-          child: InkWell(
-            onTap: () async {
-              await viewModel.toggleCompletion(habit.id);
-              if (!isCompleted) { 
-                // Was not completed, now it is (optimistically or after await)
-                // Re-check state from viewModel to be sure? 
-                // toggleCompletion awaits, so state is updated.
-                if (viewModel.isHabitCompleted(habit.id)) {
-                   // Check for celebration
-                   final progress = viewModel.getCompletionProgress(viewModel.selectedDate);
-                   final isAllDone = progress == 1.0 && habits.isNotEmpty;
-                   
-                   _onHabitComplete(isAllDone);
+        return Dismissible(
+          key: Key(habit.id),
+          direction: DismissDirection.endToStart, 
+          background: Container(
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 20),
+            color: Colors.red,
+            child: const Icon(Icons.delete, color: Colors.white, size: 30),
+          ),
+          confirmDismiss: (direction) async {
+            return await showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return AlertDialog(
+                  backgroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  title: Text("Delete Habit?", style: GoogleFonts.nunito(fontWeight: FontWeight.bold)),
+                  content: Text(
+                    "Are you sure you want to delete '${habit.name}'?\n\nThis will also delete the history of this habit.",
+                    style: GoogleFonts.nunito(),
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: Text("Cancel", style: GoogleFonts.nunito(color: Colors.grey)),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(true),
+                      child: Text(
+                        "Delete",
+                        style: GoogleFonts.nunito(color: Colors.red, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+          onDismissed: (direction) {
+            viewModel.deleteHabit(habit.id);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("${habit.name} deleted")),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 12.0),
+            child: InkWell(
+              onTap: () async {
+                await viewModel.toggleCompletion(habit.id);
+                if (!isCompleted) { 
+                  // Was not completed, now it is
+                  if (viewModel.isHabitCompleted(habit.id)) {
+                     // Check for celebration
+                     final progress = viewModel.getCompletionProgress(viewModel.selectedDate);
+                     final isAllDone = progress == 1.0 && habits.isNotEmpty;
+                     
+                     _onHabitComplete(isAllDone);
 
-                   if (isAllDone) {
-                     _confettiController.play();
-                   }
+                     if (isAllDone) {
+                       _confettiController.play();
+                     }
+                  }
                 }
-              }
-            },
-            borderRadius: BorderRadius.circular(16),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
-              decoration: BoxDecoration(
-                color: isCompleted ? color : color.withOpacity(0.15), // Whole bar colored
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: color.withOpacity(isCompleted ? 1.0 : 0.5),
-                  width: 1,
+              },
+              borderRadius: BorderRadius.circular(16),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.9), // White background
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: Offset(0, 4),
+                    )
+                  ],
                 ),
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  // Checkbox/Indicator
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isCompleted 
-                          ? Colors.white.withOpacity(0.9) // White check circle
-                          : Colors.transparent, 
-                      border: Border.all(
-                        color: isCompleted ? Colors.white : color,
-                        width: 2,
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    // Checkbox/Indicator
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isCompleted 
+                            ? color // Filled with habit color when done
+                            : Colors.transparent, 
+                        border: Border.all(
+                          color: color,
+                          width: 2,
+                        ),
+                      ),
+                      child: isCompleted
+                          ? const Icon(Icons.check, color: Colors.white, size: 20)
+                          : null,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        habit.name,
+                        style: GoogleFonts.nunito(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary, // Keep text dark
+                          decoration: isCompleted ? TextDecoration.lineThrough : null,
+                          decorationColor: AppColors.textSecondary,
+                        ),
                       ),
                     ),
-                    child: isCompleted
-                        ? Icon(Icons.check, color: color, size: 20)
-                        : null,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      habit.name,
-                      style: GoogleFonts.nunito(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: isCompleted ? AppColors.textSecondary : AppColors.textPrimary,
-                        decoration: isCompleted ? TextDecoration.lineThrough : null,
-                      ),
-                    ),
-                  ),
-                  // Delete option (long press or icon? Requirement didn't specify delete, but good to have)
-                  // For now, minimal.
-                ],
+                  ],
+                ),
               ),
             ),
           ),
