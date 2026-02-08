@@ -53,13 +53,13 @@ class _HabitGridScreenState extends State<HabitGridScreen> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.white),
+              icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
               onPressed: () => Navigator.pop(context),
             ),
             title: Text(
-              "Habit Grid",
+              "History",
               style: GoogleFonts.nunito(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -67,13 +67,24 @@ class _HabitGridScreenState extends State<HabitGridScreen> {
           extendBodyBehindAppBar: true,
           body: Stack(
             children: [
-              // Background Image
+              // Background Gradient
               Positioned.fill(
-                child: Opacity(
-                  opacity: 0.8,
-                  child: Image.asset(
-                    'assets/rainbow_splash.png',
-                    fit: BoxFit.cover,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFFFFADAD), // Pastel Red
+                        Color(0xFFFFD6A5), // Pastel Orange
+                        Color(0xFFFDFFB6), // Pastel Yellow
+                        Color(0xFFCAFFBF), // Pastel Green
+                        Color(0xFF9BF6FF), // Pastel Blue
+                        Color(0xFFA0C4FF), // Pastel Indigo
+                        Color(0xFFBDB2FF), // Pastel Violet
+                        Color(0xFFFFC6FF), // Pastel Pink
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -114,7 +125,7 @@ class _HabitGridScreenState extends State<HabitGridScreen> {
             child: Text(
               "DATE",
               style: GoogleFonts.nunito(
-                color: Colors.white70,
+                color: AppColors.textSecondary, // Dark text
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.2,
@@ -162,9 +173,9 @@ class _HabitGridScreenState extends State<HabitGridScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(color: Colors.white.withOpacity(0.1), width: 1),
+            bottom: BorderSide(color: Colors.black.withOpacity(0.05), width: 1), // Dark divider
           ),
-          color: isToday ? Colors.white.withOpacity(0.1) : null, // Highlight today
+          color: isToday ? Colors.white.withOpacity(0.3) : null, // Highlight today
         ),
         child: Row(
           children: [
@@ -177,7 +188,7 @@ class _HabitGridScreenState extends State<HabitGridScreen> {
                   Text(
                     DateFormat('E').format(date).toUpperCase(),
                     style: GoogleFonts.nunito(
-                      color: isToday ? Colors.white : Colors.white70,
+                      color: isToday ? AppColors.textPrimary : AppColors.textSecondary, // Dark text
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -185,7 +196,7 @@ class _HabitGridScreenState extends State<HabitGridScreen> {
                   Text(
                     DateFormat('MMM d').format(date),
                     style: GoogleFonts.nunito(
-                      color: isToday ? Colors.white : Colors.white60,
+                      color: isToday ? AppColors.textPrimary : AppColors.textSecondary.withOpacity(0.7), // Dark text
                       fontSize: 12,
                       fontWeight: FontWeight.normal,
                     ),
@@ -237,7 +248,7 @@ class _HabitGridScreenState extends State<HabitGridScreen> {
               : Icon(
                   Icons.star_outline_rounded,
                   key: const ValueKey('outline'),
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.black12, // Darker outline for light background
                   size: 28,
                 ),
         ),

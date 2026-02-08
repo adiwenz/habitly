@@ -58,13 +58,25 @@ class _HomeScreenState extends State<HomeScreen> {
           backgroundColor: AppColors.background,
           body: Stack(
             children: [
-              // Background Image
+              // Background Gradient
               Positioned.fill(
-                child: Opacity(
-                  opacity: 0.8,
-                  child: Image.asset(
-                    'assets/rainbow_splash.png',
-                    fit: BoxFit.cover,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        // Color(0xFF2E1A47), // Deep Purple
+                        Color(0xFFFFADAD), // Pastel Red
+                        Color(0xFFFFD6A5), // Pastel Orange
+                        Color(0xFFFDFFB6), // Pastel Yellow
+                        Color(0xFFCAFFBF), // Pastel Green
+                        Color(0xFF9BF6FF), // Pastel Blue
+                        Color(0xFFA0C4FF), // Pastel Indigo
+                        Color(0xFFBDB2FF), // Pastel Violet
+                        Color(0xFFFFC6FF), // Pastel Pink
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -99,7 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Text(
           DateFormat('EEEE, MMM d').format(viewModel.selectedDate),
           style: GoogleFonts.nunito(
-            color: Colors.white,
+            color: AppColors.textPrimary, // Dark text
             fontSize: 28,
             fontWeight: FontWeight.bold,
           ),
@@ -113,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   MaterialPageRoute(builder: (_) => const HabitGridScreen()),
                 );
               },
-              icon: const Icon(Icons.calendar_month_rounded, color: Colors.white),
+              icon: const Icon(Icons.calendar_month_rounded, color: AppColors.textPrimary), // Dark icon
               tooltip: "History Grid",
             ),
             IconButton(
@@ -123,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   MaterialPageRoute(builder: (_) => const AddHabitScreen()),
                 );
               },
-              icon: const Icon(Icons.add, color: Colors.white),
+              icon: const Icon(Icons.add, color: AppColors.textPrimary), // Dark icon
               tooltip: "Add Habit",
             ),
           ],
