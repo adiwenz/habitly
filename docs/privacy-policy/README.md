@@ -1,6 +1,6 @@
 # Crescendo Privacy Policy
 
-This directory contains the Privacy Policy for the Habitly mobile application, formatted for GitHub Pages.
+This directory contains the Privacy Policy for the Habit Tracker mobile application, formatted for GitHub Pages.
 
 ## Files
 
