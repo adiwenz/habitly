@@ -64,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       const SizedBox(height: 16),
                       _buildHeader(context, viewModel),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 32), // Increased spacing
                       _buildWeekRow(context, viewModel),
                       const SizedBox(height: 24),
                       Expanded(
@@ -87,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         MaterialPageRoute(builder: (_) => const AddHabitScreen()),
                       );
                     },
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.rainbow[0], // Pink for Add button
                     foregroundColor: Colors.white,
                     label: const Text("Add Habit"),
                     icon: const Icon(Icons.add),
@@ -157,6 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final isToday = isSameDay(dayDate, DateTime.now());
         
         final progress = viewModel.getCompletionProgress(dayDate);
+        final dayColor = AppColors.weekRainbow[index % AppColors.weekRainbow.length];
         
         return GestureDetector(
           onTap: () => viewModel.selectDate(dayDate),
@@ -165,14 +166,18 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 decoration: isSelected
                     ? BoxDecoration(
-                        border: Border.all(color: AppColors.primary, width: 2),
+                        border: Border.all(
+                            color: dayColor, 
+                            width: 2
+                        ),
                         borderRadius: BorderRadius.circular(50),
                       )
                     : null,
                 padding: const EdgeInsets.all(4),
                 child: ProgressRing(
                   progress: progress,
-                  color: isToday ? AppColors.primary : AppColors.textSecondary, // Use specific color?
+                  backgroundColor: dayColor.withOpacity(0.5),
+                  color: dayColor,
                   // Req: "Ring progress uses a gradient tint derived from the habit colors OR a single bright accent"
                   // Let's use a nice accent color, maybe dependent on progress or just static.
                   // Static for week row often looks cleaner. Let's use blue or primary text.
@@ -184,7 +189,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text(
                     DateFormat('d').format(dayDate),
                     style: TextStyle(
-                      color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                      color: isSelected 
+                          ? dayColor 
+                          : AppColors.textSecondary,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                     ),
                   ),
@@ -194,7 +201,9 @@ class _HomeScreenState extends State<HomeScreen> {
               Text(
                 DateFormat('E').format(dayDate).substring(0, 1),
                 style: TextStyle(
-                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                  color: isSelected 
+                      ? dayColor 
+                      : AppColors.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -265,15 +274,12 @@ class _HomeScreenState extends State<HomeScreen> {
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeOut,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isCompleted ? color : color.withOpacity(0.15), // Whole bar colored
                 borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                border: Border.all(
+                  color: color.withOpacity(isCompleted ? 1.0 : 0.5),
+                  width: 1,
+                ),
               ),
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -285,14 +291,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     height: 32,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isCompleted ? color : color.withOpacity(0.2),
+                      color: isCompleted 
+                          ? Colors.white.withOpacity(0.9) // White check circle
+                          : Colors.transparent, 
                       border: Border.all(
-                        color: color,
+                        color: isCompleted ? Colors.white : color,
                         width: 2,
                       ),
                     ),
                     child: isCompleted
-                        ? const Icon(Icons.check, color: Colors.white, size: 20)
+                        ? Icon(Icons.check, color: color, size: 20)
                         : null,
                   ),
                   const SizedBox(width: 16),

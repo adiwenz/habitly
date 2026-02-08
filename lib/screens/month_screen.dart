@@ -99,6 +99,8 @@ class _MonthScreenState extends State<MonthScreen> {
               final isToday = DateUtils.isSameDay(date, DateTime.now());
               final isSelected = DateUtils.isSameDay(date, viewModel.selectedDate);
 
+              final dayColor = AppColors.rainbow[day % AppColors.rainbow.length];
+
               return GestureDetector(
                 onTap: () {
                   viewModel.selectDate(date);
@@ -107,23 +109,27 @@ class _MonthScreenState extends State<MonthScreen> {
                 child: Container(
                   decoration: isSelected
                       ? BoxDecoration(
-                          border: Border.all(color: AppColors.primary, width: 2),
+                          border: Border.all(
+                              color: dayColor, 
+                              width: 2
+                          ),
                           borderRadius: BorderRadius.circular(50),
                         )
                       : null,
                   padding: const EdgeInsets.all(2), // slight padding for selection border
                   child: ProgressRing(
                     progress: progress,
-                    color: isToday ? AppColors.primary : Colors.blueGrey, // Variation
+                    backgroundColor: dayColor.withOpacity(0.5),
+                    color: dayColor,
                     size: 40, 
                     strokeWidth: 3,
                     child: Text(
                       day.toString(),
                       style: TextStyle(
                         color: isToday 
-                            ? AppColors.primary 
+                            ? dayColor 
                             : (date.month != DateTime.now().month || date.year != DateTime.now().year) 
-                              ? AppColors.textPrimary // Past/future months should still be visible
+                              ? AppColors.textPrimary // Past/future months
                               : AppColors.textPrimary,
                         fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                       ),

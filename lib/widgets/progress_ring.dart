@@ -7,12 +7,14 @@ class ProgressRing extends StatelessWidget {
   final Color color;
   final double strokeWidth;
   final double size;
+  final Color? backgroundColor;
   final Widget? child;
 
   const ProgressRing({
     Key? key,
     required this.progress,
     required this.color,
+    this.backgroundColor,
     this.strokeWidth = 6.0,
     this.size = 48.0,
     this.child,
@@ -27,7 +29,7 @@ class ProgressRing extends StatelessWidget {
         painter: _RingPainter(
           progress: progress,
           color: color,
-          backgroundColor: AppColors.ringBackground,
+          backgroundColor: backgroundColor ?? AppColors.ringBackground,
           strokeWidth: strokeWidth,
         ),
         child: Center(child: child),

@@ -73,8 +73,10 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            Wrap(
-              spacing: 16,
+            Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 16,
               runSpacing: 16,
               children: AppColors.palette.map((color) {
                 final isSelected = _selectedColor == color;
@@ -105,6 +107,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                 );
               }).toList(),
             ),
+          ),
             const SizedBox(height: 48),
             SizedBox(
               width: double.infinity,
@@ -114,6 +117,8 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
+                  disabledBackgroundColor: AppColors.primary.withOpacity(0.3),
+                  disabledForegroundColor: Colors.white.withOpacity(0.6),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),

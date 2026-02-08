@@ -2,45 +2,49 @@ import wave
 import math
 import struct
 import os
+import random
 
-def generate_ding(filename, duration=1.0, freq=1046.50, sample_rate=44100):
-    # Ensure directory exists
-    os.makedirs(os.path.dirname(filename), exist_ok=True)
+def generate_piano_note(freq, duration, sample_rate=44100):
+    n_samples = int(duration * sample_rate)
+    samples = []
     
-    with wave.open(filename, 'w') as wav_file:
-        wav_file.setnchannels(1)  # Mono
-        wav_file.setsampwidth(2)  # 2 bytes per sample (16-bit PCM)
-        wav_file.setframerate(sample_rate)
+    # Piano-like harmonic weights and decay rates (Warmer/Mellower)
+    harmonics = [
+        (1.0, 1.0),   # Fundamental
+        (2.0, 0.4),   # 2nd harmonic (octave)
+        (3.0, 0.2),   # 3rd (fifth)
+        (4.0, 0.1),   # 4th (2 octaves)
+        (5.0, 0.05),  # 5th (3rd major)
+    ]
+    
+    for i in range(n_samples):
+        t = i / sample_rate
         
-        n_samples = int(duration * sample_rate)
+        # Master volume envelope (ADSR-like)
+        if t < 0.01:
+            # Quick attack
+            master_envelope = t / 0.01
+        else:
+            # Exponential decay, slightly longer sustain
+            master_envelope = math.exp(-2.5 * (t - 0.01))
+            
+        sample_val = 0.0
         
-        for i in range(n_samples):
-            t = i / sample_rate
+        for h_mult, h_amp in harmonics:
+            # Higher harmonics decay faster
+            harmonic_decay = math.exp(-1.5 * h_mult * t) 
             
-            # Envelope: fast attack, exponential decay
-            if t < 0.05:
-                envelope = t / 0.05
-            else:
-                envelope = math.exp(-5 * (t - 0.05))
+            wave_component = math.sin(2 * math.pi * freq * h_mult * t)
+            sample_val += wave_component * h_amp * harmonic_decay
             
-            # Sound: Fundamental + Harmonics
-            value = (
-                1.0 * math.sin(2 * math.pi * freq * t) +
-                0.5 * math.sin(2 * math.pi * (freq * 2) * t) + 
-                0.25 * math.sin(2 * math.pi * (freq * 3) * t)
-            )
-            
-            # Normalize and scale to 16-bit integer range
-            # Max amplitude of value is roughly 1 + 0.5 + 0.25 = 1.75
-            # We want to stay within -32767 to 32767
-            
-            sample = int((value / 1.75) * envelope * 32767.0)
-            
-            # Clamp just in case
-            sample = max((min(sample, 32767), -32768))
-            
-            wav_file.writeframes(struct.pack('h', sample))
+        samples.append(sample_val * master_envelope)
+        
+    return samples
 
-print("Generating ding.wav...")
-generate_ding('assets/sounds/ding.wav')
+# ... (save_wav function remains same) ...
+
+# Generate Ding (C5 = 523.25 Hz, mellower)
+print("Generating piano-style ding.wav...")
+ding_samples = generate_piano_note(523.25, 1.5)
+save_wav('assets/sounds/ding.wav', ding_samples)
 print("Done.")
