@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../viewmodels/habit_view_model.dart';
 import '../utils/app_colors.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AddHabitScreen extends StatefulWidget {
   const AddHabitScreen({Key? key}) : super(key: key);
@@ -37,7 +38,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text("New Habit"),
+        title: Text("New Habit", style: GoogleFonts.nunito()),
         backgroundColor: AppColors.background,
         elevation: 0,
         foregroundColor: AppColors.textPrimary,
@@ -47,9 +48,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               "What do you want to do?",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: GoogleFonts.nunito(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -65,12 +66,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                 ),
                 contentPadding: const EdgeInsets.all(20),
               ),
-              style: const TextStyle(fontSize: 18),
+              style: GoogleFonts.nunito(fontSize: 18),
             ),
             const SizedBox(height: 32),
-            const Text(
+            Text(
               "Pick a color",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: GoogleFonts.nunito(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             Center(
@@ -124,9 +125,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
+                child: Text(
                   "Save Habit",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.nunito(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
             ),

@@ -9,6 +9,7 @@ import '../widgets/progress_ring.dart';
 import '../widgets/confetti_overlay.dart';
 import 'add_habit_screen.dart';
 import 'month_screen.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -87,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         MaterialPageRoute(builder: (_) => const AddHabitScreen()),
                       );
                     },
-                    backgroundColor: AppColors.rainbow[0], // Pink for Add button
+                    backgroundColor: AppColors.primary, // Vibrant pink for Add button
                     foregroundColor: Colors.white,
                     label: const Text("Add Habit"),
                     icon: const Icon(Icons.add),
@@ -110,15 +111,15 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Text(
               DateFormat('EEEE, MMM d').format(viewModel.selectedDate),
-              style: const TextStyle(
+              style: GoogleFonts.nunito(
                 color: AppColors.textSecondary,
                 fontSize: 14,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const Text(
+            Text(
               "Your Habits",
-              style: TextStyle(
+              style: GoogleFonts.nunito(
                 color: AppColors.textPrimary,
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
@@ -188,7 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   strokeWidth: 4,
                   child: Text(
                     DateFormat('d').format(dayDate),
-                    style: TextStyle(
+                    style: GoogleFonts.nunito(
                       color: isSelected 
                           ? dayColor 
                           : AppColors.textSecondary,
@@ -200,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 4),
               Text(
                 DateFormat('E').format(dayDate).substring(0, 1),
-                style: TextStyle(
+                style: GoogleFonts.nunito(
                   color: isSelected 
                       ? dayColor 
                       : AppColors.textSecondary,
@@ -221,16 +222,16 @@ class _HomeScreenState extends State<HomeScreen> {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
+          children: [
             Icon(Icons.check_circle_outline, size: 64, color: AppColors.ringBackground),
             SizedBox(height: 16),
             Text(
               "No habits yet.",
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
+              style: GoogleFonts.nunito(color: AppColors.textSecondary, fontSize: 16),
             ),
             Text(
               "Add your first habit to get started!",
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+              style: GoogleFonts.nunito(color: AppColors.textSecondary, fontSize: 14),
             ),
           ],
         ),
@@ -307,9 +308,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: Text(
                       habit.name,
-                      style: TextStyle(
+                      style: GoogleFonts.nunito(
                         fontSize: 18,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                         color: isCompleted ? AppColors.textSecondary : AppColors.textPrimary,
                         decoration: isCompleted ? TextDecoration.lineThrough : null,
                       ),

@@ -70,7 +70,8 @@ class HabitTrackerApp extends StatelessWidget {
           background: AppColors.background,
           surface: AppColors.surface,
         ),
-        textTheme: GoogleFonts.nunitoTextTheme(),
+        textTheme: GoogleFonts.nunitoTextTheme(Theme.of(context).textTheme),
+        fontFamily: GoogleFonts.nunito().fontFamily,
         appBarTheme: const AppBarTheme(
           backgroundColor: AppColors.background,
           surfaceTintColor: Colors.transparent, // Disable Material 3 tint

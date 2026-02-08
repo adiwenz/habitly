@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../viewmodels/habit_view_model.dart';
 import '../utils/app_colors.dart';
 import '../widgets/progress_ring.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class MonthScreen extends StatefulWidget {
   const MonthScreen({Key? key}) : super(key: key);
@@ -43,7 +44,7 @@ class _MonthScreenState extends State<MonthScreen> {
                 ),
                 Text(
                   DateFormat('MMMM yyyy').format(_focusedMonth),
-                  style: const TextStyle(
+                  style: GoogleFonts.nunito(
                       color: AppColors.textPrimary, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
@@ -125,7 +126,7 @@ class _MonthScreenState extends State<MonthScreen> {
                     strokeWidth: 3,
                     child: Text(
                       day.toString(),
-                      style: TextStyle(
+                      style: GoogleFonts.nunito(
                         color: isToday 
                             ? dayColor 
                             : (date.month != DateTime.now().month || date.year != DateTime.now().year) 
@@ -153,7 +154,7 @@ class _MonthScreenState extends State<MonthScreen> {
           child: Center(
             child: Text(
               day,
-              style: const TextStyle(
+              style: GoogleFonts.nunito(
                   color: AppColors.textSecondary, fontWeight: FontWeight.bold),
             ),
           ),
