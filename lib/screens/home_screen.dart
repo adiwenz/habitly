@@ -35,18 +35,17 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  void _onHabitComplete() {
+  void _onHabitComplete(bool isAllDone) {
     // Play sound
     try {
-      _audioPlayer.play(AssetSource('sounds/ding.wav'));
+      if (isAllDone) {
+        _audioPlayer.play(AssetSource('sounds/success.wav'));
+      } else {
+        _audioPlayer.play(AssetSource('sounds/ding.wav'));
+      }
     } catch (e) {
       debugPrint("Error playing sound: $e");
     }
-    
-    // Check if all habits are done for the day to trigger confetti
-    // This logic needs to happen AFTER the state update, but here we are just triggering the effect.
-    // Ideally we check the ViewModel state. 
-    // We can do this check in the onTap callback below.
   }
 
   @override
@@ -88,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         MaterialPageRoute(builder: (_) => const AddHabitScreen()),
                       );
                     },
-                    backgroundColor: AppColors.textPrimary,
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     label: const Text("Add Habit"),
                     icon: const Icon(Icons.add),
@@ -134,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
               MaterialPageRoute(builder: (_) => const MonthScreen()),
             );
           },
-          icon: const Icon(Icons.calendar_month_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.calendar_month_rounded, color: AppColors.primary),
         ),
       ],
     );
@@ -166,14 +165,14 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 decoration: isSelected
                     ? BoxDecoration(
-                        border: Border.all(color: AppColors.textPrimary, width: 2),
+                        border: Border.all(color: AppColors.primary, width: 2),
                         borderRadius: BorderRadius.circular(50),
                       )
                     : null,
                 padding: const EdgeInsets.all(4),
                 child: ProgressRing(
                   progress: progress,
-                  color: isToday ? AppColors.textPrimary : AppColors.textSecondary, // Use specific color?
+                  color: isToday ? AppColors.primary : AppColors.textSecondary, // Use specific color?
                   // Req: "Ring progress uses a gradient tint derived from the habit colors OR a single bright accent"
                   // Let's use a nice accent color, maybe dependent on progress or just static.
                   // Static for week row often looks cleaner. Let's use blue or primary text.
@@ -185,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text(
                     DateFormat('d').format(dayDate),
                     style: TextStyle(
-                      color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
+                      color: isSelected ? AppColors.primary : AppColors.textSecondary,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                     ),
                   ),
@@ -195,7 +194,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Text(
                 DateFormat('E').format(dayDate).substring(0, 1),
                 style: TextStyle(
-                  color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
+                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -249,10 +248,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 // Re-check state from viewModel to be sure? 
                 // toggleCompletion awaits, so state is updated.
                 if (viewModel.isHabitCompleted(habit.id)) {
-                   _onHabitComplete();
                    // Check for celebration
                    final progress = viewModel.getCompletionProgress(viewModel.selectedDate);
-                   if (progress == 1.0 && habits.isNotEmpty) {
+                   final isAllDone = progress == 1.0 && habits.isNotEmpty;
+                   
+                   _onHabitComplete(isAllDone);
+
+                   if (isAllDone) {
                      _confettiController.play();
                    }
                 }

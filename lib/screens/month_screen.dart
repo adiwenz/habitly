@@ -107,21 +107,21 @@ class _MonthScreenState extends State<MonthScreen> {
                 child: Container(
                   decoration: isSelected
                       ? BoxDecoration(
-                          border: Border.all(color: AppColors.textPrimary, width: 2),
+                          border: Border.all(color: AppColors.primary, width: 2),
                           borderRadius: BorderRadius.circular(50),
                         )
                       : null,
                   padding: const EdgeInsets.all(2), // slight padding for selection border
                   child: ProgressRing(
                     progress: progress,
-                    color: isToday ? AppColors.textPrimary : Colors.blueGrey, // Variation
+                    color: isToday ? AppColors.primary : Colors.blueGrey, // Variation
                     size: 40, 
                     strokeWidth: 3,
                     child: Text(
                       day.toString(),
                       style: TextStyle(
                         color: isToday 
-                            ? AppColors.textPrimary 
+                            ? AppColors.primary 
                             : (date.month != DateTime.now().month || date.year != DateTime.now().year) 
                               ? AppColors.textPrimary // Past/future months should still be visible
                               : AppColors.textPrimary,

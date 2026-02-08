@@ -1,0 +1,7 @@
+flutter_native_splash:
+  image: assets/rainbow_logo.png
+  background_image: assets/rainbow_splash.png
+
+  android_12:
+    image: assets/rainbow_logo.png
+    background_image: assets/rainbow_splash.png

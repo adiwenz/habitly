@@ -20,10 +20,11 @@ A minimal, polished habit tracking app built with Flutter.
    - I have automatically generated `assets/sounds/ding.wav`. 
    - You can replace this file with any custom sound if you prefer.
 
-3. **Run:**
+3.  **Run:**
    ```bash
    flutter run
    ```
+   *Note: For splash screen and app icon updates to appear, you may need to stop and rebuild the app completely.*
 
 ## Architecture
 - **State Management:** Provider + ChangeNotifier (`HabitViewModel`).

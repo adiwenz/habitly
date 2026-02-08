@@ -88,7 +88,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                       color: color,
                       shape: BoxShape.circle,
                       border: isSelected
-                          ? Border.all(color: AppColors.textPrimary, width: 3)
+                          ? Border.all(color: AppColors.primary, width: 3)
                           : null,
                       boxShadow: isSelected
                           ? [
@@ -112,7 +112,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
               child: ElevatedButton(
                 onPressed: isValid ? _save : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.textPrimary,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),

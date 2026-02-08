@@ -22,6 +22,7 @@ class AppColors {
   
   static const Color background = Colors.white;
   static const Color surface = Colors.white;
+  static const Color primary = Color(0xFFFAA900); // Marigold
   static const Color textPrimary = Color(0xFF1D1B20);
   static const Color textSecondary = Color(0xFF49454F);
   static const Color ringBackground = Color(0xFFE0E0E0);
