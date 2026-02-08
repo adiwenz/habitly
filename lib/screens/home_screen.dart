@@ -85,25 +85,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               ConfettiOverlay(controller: _confettiController),
-              Positioned(
-                bottom: 32,
-                right: 16,
-                left: 16,
-                child: Center(
-                  child: FloatingActionButton.extended(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const AddHabitScreen()),
-                      );
-                    },
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppColors.primary,
-                    label: Text("Add Habit", style: GoogleFonts.nunito(fontWeight: FontWeight.bold)),
-                    icon: const Icon(Icons.add),
-                  ),
-                ),
-              ),
             ],
           ),
         );
@@ -115,36 +96,37 @@ class _HomeScreenState extends State<HomeScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Text(
+          DateFormat('EEEE, MMM d').format(viewModel.selectedDate),
+          style: GoogleFonts.nunito(
+            color: Colors.white,
+            fontSize: 28,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        Row(
           children: [
-            Text(
-              DateFormat('EEEE, MMM d').format(viewModel.selectedDate),
-              style: GoogleFonts.nunito(
-                color: Colors.white70,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+            IconButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const HabitGridScreen()),
+                );
+              },
+              icon: const Icon(Icons.calendar_month_rounded, color: Colors.white),
+              tooltip: "History Grid",
             ),
-            Text(
-              "Your Habits",
-              style: GoogleFonts.nunito(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
+            IconButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AddHabitScreen()),
+                );
+              },
+              icon: const Icon(Icons.add, color: Colors.white),
+              tooltip: "Add Habit",
             ),
           ],
-        ),
-        IconButton(
-          onPressed: () {
-            // Updated navigation to HabitGridScreen
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const HabitGridScreen()),
-            );
-          },
-          icon: const Icon(Icons.calendar_month_rounded, color: Colors.white),
         ),
       ],
     );

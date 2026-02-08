@@ -130,15 +130,16 @@ class _HabitGridScreenState extends State<HabitGridScreen> {
                   color: Colors.transparent, // Hit test target
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  child: Text(
-                    habit.name.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.nunito(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                  child: Tooltip(
+                    message: habit.name,
+                    child: Container(
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(habit.color),
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
                     ),
                   ),
                 ),
