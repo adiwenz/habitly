@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../models/habit.dart';
 import '../viewmodels/habit_view_model.dart';
 import '../utils/app_colors.dart';
+import '../widgets/rainbow_stars_background.dart';
 
 class HabitGridScreen extends StatefulWidget {
   const HabitGridScreen({Key? key}) : super(key: key);
@@ -68,25 +69,8 @@ class _HabitGridScreenState extends State<HabitGridScreen> {
           body: Stack(
             children: [
               // Background Gradient
-              Positioned.fill(
-                child: Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xFFFFADAD), // Pastel Red
-                        Color(0xFFFFD6A5), // Pastel Orange
-                        Color(0xFFFDFFB6), // Pastel Yellow
-                        Color(0xFFCAFFBF), // Pastel Green
-                        Color(0xFF9BF6FF), // Pastel Blue
-                        Color(0xFFA0C4FF), // Pastel Indigo
-                        Color(0xFFBDB2FF), // Pastel Violet
-                        Color(0xFFFFC6FF), // Pastel Pink
-                      ],
-                    ),
-                  ),
-                ),
+              const Positioned.fill(
+                child: RainbowStarsBackground(),
               ),
               SafeArea(
                 child: Column(

@@ -11,6 +11,7 @@ import '../widgets/confetti_overlay.dart';
 import 'add_habit_screen.dart';
 import 'habit_grid_screen.dart'; // Import the new grid screen
 import 'package:google_fonts/google_fonts.dart';
+import '../widgets/rainbow_stars_background.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -59,26 +60,8 @@ class _HomeScreenState extends State<HomeScreen> {
           body: Stack(
             children: [
               // Background Gradient
-              Positioned.fill(
-                child: Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        // Color(0xFF2E1A47), // Deep Purple
-                        Color(0xFFFFADAD), // Pastel Red
-                        Color(0xFFFFD6A5), // Pastel Orange
-                        Color(0xFFFDFFB6), // Pastel Yellow
-                        Color(0xFFCAFFBF), // Pastel Green
-                        Color(0xFF9BF6FF), // Pastel Blue
-                        Color(0xFFA0C4FF), // Pastel Indigo
-                        Color(0xFFBDB2FF), // Pastel Violet
-                        Color(0xFFFFC6FF), // Pastel Pink
-                      ],
-                    ),
-                  ),
-                ),
+              const Positioned.fill(
+                child: RainbowStarsBackground(),
               ),
               SafeArea(
                 child: Padding(
@@ -246,13 +229,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeOut,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.9), // White background
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: color,
+                    width: 2,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 10,
-                      offset: Offset(0, 4),
+                      color: color.withOpacity(0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
                     )
                   ],
                 ),
