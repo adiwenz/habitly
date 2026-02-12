@@ -14,21 +14,63 @@ class CompletionRepository {
   }
 
   /// Toggles the completion status of a habit for a given date.
-  /// Returns true if completed, false if uncompleted.
-  Future<bool> toggleCompletion(String dateKey, String habitId) async {
-    final completion = _completionBox.get(dateKey) ?? DailyCompletion(dateKey: dateKey, completedHabitIds: []);
+  /// Returns the new completion count.
+  Future<int> toggleCompletion(String dateKey, String habitId) async {
+    // Legacy support: This acts as a simple toggle for target=1 habits,
+    // or a decrement for >0 and increment for 0.
+    // However, for strict multi-count support, we should probably rely on 
+    // explicit increment/decrement in the ViewModel.
+    // But let's keep this safe: if it exists, remove ONE. If not, add ONE.
+   final completion = _completionBox.get(dateKey) ?? DailyCompletion(dateKey: dateKey, completedHabitIds: []);
     
-    bool isCompleted = false;
+    int newCount = 0;
     if (completion.completedHabitIds.contains(habitId)) {
       completion.completedHabitIds.remove(habitId);
-      isCompleted = false;
     } else {
       completion.completedHabitIds.add(habitId);
-      isCompleted = true;
     }
+    
+    // Recalculate count
+    newCount = completion.completedHabitIds.where((id) => id == habitId).length;
 
     await _completionBox.put(dateKey, completion);
-    return isCompleted;
+    return newCount;
+  }
+
+  /// Increments the completion count for a habit.
+  Future<int> incrementCompletion(String dateKey, String habitId) async {
+    final completion = _completionBox.get(dateKey) ?? DailyCompletion(dateKey: dateKey, completedHabitIds: []);
+    completion.completedHabitIds.add(habitId);
+    await _completionBox.put(dateKey, completion);
+    return completion.completedHabitIds.where((id) => id == habitId).length;
+  }
+
+  /// Decrements the completion count for a habit.
+  Future<int> decrementCompletion(String dateKey, String habitId) async {
+    final completion = _completionBox.get(dateKey);
+    if (completion == null) return 0;
+
+    if (completion.completedHabitIds.contains(habitId)) {
+      completion.completedHabitIds.remove(habitId); // Removes first instance
+      await _completionBox.put(dateKey, completion);
+    }
+    return completion.completedHabitIds.where((id) => id == habitId).length;
+  }
+  
+  /// Sets the completion count for a habit to a specific value.
+  Future<int> setCompletionCount(String dateKey, String habitId, int count) async {
+    final completion = _completionBox.get(dateKey) ?? DailyCompletion(dateKey: dateKey, completedHabitIds: []);
+    
+    // Remove all existing instances of this habit
+    completion.completedHabitIds.removeWhere((id) => id == habitId);
+    
+    // Add back 'count' instances
+    for (int i = 0; i < count; i++) {
+        completion.completedHabitIds.add(habitId);
+    }
+    
+    await _completionBox.put(dateKey, completion);
+    return count;
   }
   
   /// Gets completion data for a range of dates.

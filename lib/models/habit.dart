@@ -17,12 +17,20 @@ class Habit extends HiveObject {
   @HiveField(4)
   bool isArchived;
 
+  @HiveField(5)
+  int targetCount;
+
+  @HiveField(6)
+  int order;
+
   Habit({
     required this.id,
     required this.name,
     required this.color,
     required this.createdAt,
     this.isArchived = false,
+    this.targetCount = 1,
+    this.order = 0,
   });
 }
 
@@ -42,13 +50,15 @@ class HabitAdapter extends TypeAdapter<Habit> {
       color: fields[2] as int,
       createdAt: fields[3] as DateTime,
       isArchived: fields[4] as bool? ?? false,
+      targetCount: fields[5] as int? ?? 1,
+      order: fields[6] as int? ?? 0,
     );
   }
 
   @override
   void write(BinaryWriter writer, Habit obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -58,6 +68,10 @@ class HabitAdapter extends TypeAdapter<Habit> {
       ..writeByte(3)
       ..write(obj.createdAt)
       ..writeByte(4)
-      ..write(obj.isArchived);
+      ..write(obj.isArchived)
+      ..writeByte(5)
+      ..write(obj.targetCount)
+      ..writeByte(6)
+      ..write(obj.order);
   }
 }

@@ -238,38 +238,53 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    return ListView.builder(
-      itemCount: habits.length + 1, // +1 for extra padding at bottom (FAB)
+    return ReorderableListView.builder(
+      itemCount: habits.length + 1, // +1 for padding
+      buildDefaultDragHandles: false, // Disable default long-press to drag
+      onReorder: (oldIndex, newIndex) {
+        if (oldIndex < habits.length && newIndex <= habits.length) {
+          viewModel.reorderHabits(oldIndex, newIndex);
+        }
+      },
+      proxyDecorator: (child, index, animation) {
+         return Material(
+           color: Colors.transparent,
+           child: child,
+         );
+      },
       itemBuilder: (context, index) {
         if (index == habits.length) {
-          return const SizedBox(height: 80);
+          return SizedBox(key: const ValueKey('bottom_padding'), height: 80);
         }
         final habit = habits[index];
-        final isCompleted = viewModel.isHabitCompleted(habit.id);
+        final completionCount = viewModel.getHabitCompletionCount(habit.id);
+        final isCompleted = completionCount >= habit.targetCount;
         final color = Color(habit.color);
 
         return Padding(
+          key: ValueKey(habit.id),
           padding: const EdgeInsets.only(bottom: 12.0),
           child: InkWell(
             onTap: () async {
-              await viewModel.toggleCompletion(habit.id);
-              if (!isCompleted) { 
-                // Was not completed, now it is (optimistically or after await)
-                // Re-check state from viewModel to be sure? 
-                // toggleCompletion awaits, so state is updated.
-                if (viewModel.isHabitCompleted(habit.id)) {
-                   // Check for celebration
-                   final progress = viewModel.getCompletionProgress(viewModel.selectedDate);
-                   final isAllDone = progress == 1.0 && habits.isNotEmpty;
-                   
-                   _onHabitComplete(isAllDone);
-
-                   if (isAllDone) {
-                     _confettiController.play();
-                   }
-                }
+              if (habit.targetCount > 1) {
+                  _showMultiCountDialog(context, viewModel, habit, completionCount);
+              } else {
+                  await viewModel.toggleCompletion(habit.id);
+                  // Check directly from VM after update to ensure consistency
+                  if (viewModel.isHabitCompleted(habit.id) && !isCompleted) {
+                       // Just completed
+                       final progress = viewModel.getCompletionProgress(viewModel.selectedDate);
+                       final isAllDone = progress == 1.0 && habits.isNotEmpty;
+                       
+                       _onHabitComplete(isAllDone);
+    
+                       if (isAllDone) {
+                         _confettiController.play();
+                       }
+                  }
               }
             },
+            onLongPress: () => _showEditDialog(context, viewModel, habit),
             borderRadius: BorderRadius.circular(16),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
@@ -282,7 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 1,
                 ),
               ),
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.only(left: 16, top: 16, bottom: 16, right: 8),
               child: Row(
                 children: [
                   // Checkbox/Indicator
@@ -293,31 +308,61 @@ class _HomeScreenState extends State<HomeScreen> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: isCompleted 
-                          ? Colors.white.withOpacity(0.9) // White check circle
+                          ? Colors.white.withOpacity(0.9) 
                           : Colors.transparent, 
                       border: Border.all(
                         color: isCompleted ? Colors.white : color,
                         width: 2,
                       ),
                     ),
-                    child: isCompleted
-                        ? Icon(Icons.check, color: color, size: 20)
-                        : null,
+                    child: Center(
+                      child: isCompleted
+                          ? Icon(Icons.check, color: color, size: 20)
+                          : (habit.targetCount > 1 
+                              ? Text(
+                                  "$completionCount",
+                                  style: GoogleFonts.nunito(
+                                    color: color, 
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12
+                                  ),
+                                )
+                              : null),
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: Text(
-                      habit.name,
-                      style: GoogleFonts.nunito(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: isCompleted ? AppColors.textSecondary : AppColors.textPrimary,
-                        decoration: isCompleted ? TextDecoration.lineThrough : null,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          habit.name,
+                          style: GoogleFonts.nunito(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: isCompleted ? AppColors.textSecondary : AppColors.textPrimary,
+                            decoration: isCompleted ? TextDecoration.lineThrough : null,
+                          ),
+                        ),
+                        if (habit.targetCount > 1)
+                          Text(
+                            "Goal: $completionCount / ${habit.targetCount}",
+                            style: GoogleFonts.nunito(
+                              fontSize: 12,
+                              color: isCompleted ? AppColors.textSecondary.withOpacity(0.7) : AppColors.textSecondary,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  // Delete option (long press or icon? Requirement didn't specify delete, but good to have)
-                  // For now, minimal.
+                  // Explicit Drag Handle
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Icon(Icons.drag_handle, color: AppColors.textSecondary.withOpacity(0.5)),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -325,6 +370,224 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
     );
+  }
+
+  void _showEditDialog(BuildContext context, HabitViewModel viewModel, dynamic habit) {
+    // Assuming habit is type Habit
+    final nameController = TextEditingController(text: habit.name);
+    Color selectedColor = Color(habit.color);
+    int targetCount = habit.targetCount;
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              backgroundColor: AppColors.background,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              title: Text("Edit Habit", style: GoogleFonts.nunito(fontWeight: FontWeight.bold)),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: nameController,
+                      decoration: InputDecoration(
+                        labelText: "Name",
+                        labelStyle: GoogleFonts.nunito(color: AppColors.textSecondary),
+                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.textSecondary)),
+                        focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.primary)),
+                      ),
+                      style: GoogleFonts.nunito(),
+                    ),
+                    const SizedBox(height: 24),
+                    Text("Target per day", style: GoogleFonts.nunito(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        IconButton(
+                            onPressed: () {
+                                if(targetCount > 1) setState(() => targetCount--);
+                            }, 
+                            icon: Icon(Icons.remove_circle_outline, color: AppColors.textPrimary)
+                        ),
+                        Text("$targetCount", style: GoogleFonts.nunito(fontSize: 18)),
+                         IconButton(
+                            onPressed: () {
+                                if(targetCount < 100) setState(() => targetCount++);
+                            }, 
+                            icon: Icon(Icons.add_circle_outline, color: AppColors.textPrimary)
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Text("Color", style: GoogleFonts.nunito(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 16),
+                    Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: AppColors.palette.map((color) {
+                            final isSelected = selectedColor.value == color.value;
+                            return GestureDetector(
+                                onTap: () => setState(() => selectedColor = color),
+                                child: Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                        color: color,
+                                        shape: BoxShape.circle,
+                                        border: isSelected ? Border.all(color: AppColors.primary, width: 2) : null,
+                                    ),
+                                    child: isSelected ? Icon(Icons.check, size: 16, color: Colors.white) : null,
+                                ),
+                            );
+                        }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                    onPressed: () {
+                       // Delete functionality
+                       showDialog(
+                           context: context,
+                           builder: (ctx) => AlertDialog(
+                               title: Text("Delete Habit?", style: GoogleFonts.nunito(fontWeight: FontWeight.bold)),
+                               content: Text("This will remove the habit and its history.", style: GoogleFonts.nunito()),
+                               actions: [
+                                   TextButton(onPressed: () => Navigator.pop(ctx), child: Text("Cancel")),
+                                   TextButton(
+                                       onPressed: () {
+                                           // Close confirm dialog
+                                           Navigator.pop(ctx); 
+                                           // Close edit dialog
+                                           Navigator.pop(context);
+                                           // Delete
+                                           viewModel.deleteHabit(habit.id);
+                                       }, 
+                                       child: Text("Delete", style: GoogleFonts.nunito(color: Colors.red))
+                                   ),
+                               ],
+                           )
+                       );
+                    },
+                    child: Text("Delete", style: GoogleFonts.nunito(color: Colors.red)),
+                ),
+                TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text("Cancel", style: GoogleFonts.nunito(color: AppColors.textSecondary)),
+                ),
+                ElevatedButton(
+                    onPressed: () {
+                        if (nameController.text.isNotEmpty) {
+                            habit.name = nameController.text;
+                            habit.color = selectedColor.value;
+                            habit.targetCount = targetCount;
+                            viewModel.updateHabit(habit);
+                            Navigator.pop(context);
+                        }
+                    },
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: Text("Save", style: GoogleFonts.nunito(color: Colors.white)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showMultiCountDialog(BuildContext context, HabitViewModel viewModel, dynamic habit, int currentCount) {
+      int tempCount = currentCount;
+      // Ensure tempCount doesn't exceed targetCount by default or handle logic strictly?
+      // Let's just allow free range up to target + some buffer if needed?
+      // Usually capped at target.
+      
+      showDialog(
+          context: context,
+          builder: (context) {
+              return StatefulBuilder(
+                  builder: (context, setState) {
+                      final isCompleted = tempCount >= habit.targetCount;
+                      
+                      return AlertDialog(
+                          backgroundColor: AppColors.background,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                          title: Text(habit.name, style: GoogleFonts.nunito(fontWeight: FontWeight.bold)),
+                          content: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                  Text(
+                                    "Log progress for today",
+                                    style: GoogleFonts.nunito(color: AppColors.textSecondary),
+                                  ),
+                                  const SizedBox(height: 24),
+                                  Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                          IconButton(
+                                              onPressed: () {
+                                                  if (tempCount > 0) {
+                                                      setState(() => tempCount--);
+                                                  }
+                                              },
+                                              icon: Icon(Icons.remove_circle, color: AppColors.primary, size: 48),
+                                          ),
+                                          const SizedBox(width: 24),
+                                          Text(
+                                              "$tempCount / ${habit.targetCount}",
+                                              style: GoogleFonts.nunito(fontSize: 32, fontWeight: FontWeight.bold),
+                                          ),
+                                          const SizedBox(width: 24),
+                                          IconButton(
+                                              onPressed: () {
+                                                  if (tempCount < habit.targetCount) {
+                                                       setState(() => tempCount++);
+                                                  }
+                                              },
+                                              icon: Icon(Icons.add_circle, color: AppColors.primary, size: 48),
+                                          ),
+                                      ],
+                                  ),
+                              ],
+                          ),
+                          actions: [
+                              TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: Text("Cancel", style: GoogleFonts.nunito(color: AppColors.textSecondary)),
+                              ),
+                              ElevatedButton(
+                                  onPressed: () async {
+                                      Navigator.pop(context);
+                                      await viewModel.setHabitCompletionCount(habit.id, tempCount);
+                                      
+                                      // Check effects (sound/confetti)
+                                      if (tempCount >= habit.targetCount && currentCount < habit.targetCount) {
+                                           final progress = viewModel.getCompletionProgress(viewModel.selectedDate);
+                                           final isAllDone = progress == 1.0;
+                                           _onHabitComplete(isAllDone);
+                                           if (isAllDone) _confettiController.play();
+                                      }
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primary,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                  child: Text("Save", style: GoogleFonts.nunito(color: Colors.white)),
+                              ),
+                          ],
+                      );
+                  }
+              );
+          }
+      );
   }
 
   bool isSameDay(DateTime a, DateTime b) {

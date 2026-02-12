@@ -14,6 +14,7 @@ class AddHabitScreen extends StatefulWidget {
 class _AddHabitScreenState extends State<AddHabitScreen> {
   final TextEditingController _nameController = TextEditingController();
   Color? _selectedColor;
+  int _targetCount = 1;
 
   @override
   void dispose() {
@@ -26,6 +27,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
       context.read<HabitViewModel>().addHabit(
             _nameController.text,
             _selectedColor!.value,
+            targetCount: _targetCount,
           );
       Navigator.pop(context);
     }
@@ -70,6 +72,34 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             ),
             const SizedBox(height: 32),
             Text(
+              "How many times a day?",
+              style: GoogleFonts.nunito(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                _buildCounterButton(
+                  icon: Icons.remove,
+                  onTap: () {
+                    if (_targetCount > 1) setState(() => _targetCount--);
+                  },
+                ),
+                const SizedBox(width: 24),
+                Text(
+                  "$_targetCount",
+                  style: GoogleFonts.nunito(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(width: 24),
+                _buildCounterButton(
+                  icon: Icons.add,
+                  onTap: () {
+                    if (_targetCount < 100) setState(() => _targetCount++);
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 32),
+            Text(
               "Pick a color",
               style: GoogleFonts.nunito(fontSize: 18, fontWeight: FontWeight.bold),
             ),
@@ -78,37 +108,37 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
               child: Wrap(
                 alignment: WrapAlignment.center,
                 spacing: 16,
-              runSpacing: 16,
-              children: AppColors.palette.map((color) {
-                final isSelected = _selectedColor == color;
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedColor = color),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                      border: isSelected
-                          ? Border.all(color: AppColors.primary, width: 3)
-                          : null,
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: color.withOpacity(0.4),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              )
-                            ]
-                          : null,
+                runSpacing: 16,
+                children: AppColors.palette.map((color) {
+                  final isSelected = _selectedColor == color;
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedColor = color),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        border: isSelected
+                            ? Border.all(color: AppColors.primary, width: 3)
+                            : null,
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: color.withOpacity(0.4),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                )
+                              ]
+                            : null,
+                      ),
+                      transform: isSelected ? Matrix4.diagonal3Values(1.1, 1.1, 1.0) : Matrix4.identity(),
                     ),
-                    transform: isSelected ? Matrix4.diagonal3Values(1.1, 1.1, 1.0) : Matrix4.identity(),
-                  ),
-                );
-              }).toList(),
+                  );
+                }).toList(),
+              ),
             ),
-          ),
             const SizedBox(height: 48),
             SizedBox(
               width: double.infinity,
@@ -133,6 +163,21 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildCounterButton({required IconData icon, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(50),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.ringBackground.withOpacity(0.3),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: AppColors.textPrimary),
       ),
     );
   }
