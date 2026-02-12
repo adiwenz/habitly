@@ -240,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return ReorderableListView.builder(
       itemCount: habits.length + 1, // +1 for padding
-      buildDefaultDragHandles: false, // Disable default long-press to drag
+      buildDefaultDragHandles: true, // Enable default long-press to drag
       onReorder: (oldIndex, newIndex) {
         if (oldIndex < habits.length && newIndex <= habits.length) {
           viewModel.reorderHabits(oldIndex, newIndex);
@@ -284,7 +284,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
               }
             },
-            onLongPress: () => _showEditDialog(context, viewModel, habit),
             borderRadius: BorderRadius.circular(16),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
@@ -297,7 +296,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 1,
                 ),
               ),
-              padding: const EdgeInsets.only(left: 16, top: 16, bottom: 16, right: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
                   // Checkbox/Indicator
@@ -355,13 +354,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
-                  // Explicit Drag Handle
-                  ReorderableDragStartListener(
-                    index: index,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Icon(Icons.drag_handle, color: AppColors.textSecondary.withOpacity(0.5)),
+                  // Dedicated Edit Button (Hamburger)
+                  IconButton(
+                    onPressed: () => _showEditDialog(context, viewModel, habit),
+                    icon: Icon(
+                      Icons.menu, // Hamburger icon
+                      size: 20, 
+                      color: isCompleted ? AppColors.textSecondary.withOpacity(0.6) : color.withOpacity(0.8)
                     ),
+                    constraints: const BoxConstraints(),
+                    padding: EdgeInsets.zero,
                   ),
                 ],
               ),
