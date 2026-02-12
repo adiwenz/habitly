@@ -7,6 +7,7 @@ import '../viewmodels/habit_view_model.dart';
 import '../utils/app_colors.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/confetti_overlay.dart';
+import '../widgets/weekly_bar_progress.dart';
 import 'add_habit_screen.dart';
 import 'month_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -58,21 +59,34 @@ class _HomeScreenState extends State<HomeScreen> {
           body: Stack(
             children: [
               SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 16),
-                      _buildHeader(context, viewModel),
-                      const SizedBox(height: 32), // Increased spacing
-                      _buildWeekRow(context, viewModel),
-                      const SizedBox(height: 24),
-                      Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 8),
+                    WeeklyBarProgress(
+                      weekProgress: _getWeekProgress(viewModel),
+                      dayColors: AppColors.weekRainbow,
+                      selectedDate: viewModel.selectedDate,
+                      onDayTap: (date) => viewModel.selectDate(date),
+                    ),
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildHeader(context, viewModel),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
                         child: _buildHabitList(context, viewModel),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               ConfettiOverlay(controller: _confettiController),
@@ -140,80 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildWeekRow(BuildContext context, HabitViewModel viewModel) {
-    // Generate dates for the week surrounding selectedDate (or just this current week?)
-    // Requirement: "This Week". Usually implies current week (Mon-Sun) or rolling 7 days.
-    // Let's do a rolling window centered or starting from mostly today? 
-    // Simplest: Show the week containing the selected date.
-    
-    final date = viewModel.selectedDate;
-    // Find Monday of this week
-    final monday = date.subtract(Duration(days: date.weekday - 1));
-    
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: List.generate(7, (index) {
-        final dayDate = monday.add(Duration(days: index));
-        final isSelected = isSameDay(dayDate, viewModel.selectedDate);
-        final isToday = isSameDay(dayDate, DateTime.now());
-        
-        final progress = viewModel.getCompletionProgress(dayDate);
-        final dayColor = AppColors.weekRainbow[index % AppColors.weekRainbow.length];
-        
-        return GestureDetector(
-          onTap: () => viewModel.selectDate(dayDate),
-          child: Column(
-            children: [
-              Container(
-                decoration: isSelected
-                    ? BoxDecoration(
-                        border: Border.all(
-                            color: dayColor, 
-                            width: 2
-                        ),
-                        borderRadius: BorderRadius.circular(50),
-                      )
-                    : null,
-                padding: const EdgeInsets.all(4),
-                child: ProgressRing(
-                  progress: progress,
-                  backgroundColor: dayColor.withOpacity(0.8),
-                  color: AppColors.darken(dayColor, 0.2),
-                  // Req: "Ring progress uses a gradient tint derived from the habit colors OR a single bright accent"
-                  // Let's use a nice accent color, maybe dependent on progress or just static.
-                  // Static for week row often looks cleaner. Let's use blue or primary text.
-                  // Actually, let's use a dynamic color if possible, or just a nice teal.
-                  // "This Week" row usually shows general completion. 
-                  // Let's use AppColors.palette[4] (Indigo) or similar.
-                  size: 40,
-                  strokeWidth: 4,
-                  child: Text(
-                    DateFormat('d').format(dayDate),
-                    style: GoogleFonts.nunito(
-                      color: isSelected 
-                          ? dayColor 
-                          : AppColors.textSecondary,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                DateFormat('E').format(dayDate).substring(0, 1),
-                style: GoogleFonts.nunito(
-                  color: isSelected 
-                      ? dayColor 
-                      : AppColors.textSecondary,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-        );
-      }),
-    );
-  }
+
 
   Widget _buildHabitList(BuildContext context, HabitViewModel viewModel) {
     final habits = viewModel.activeHabits;
@@ -594,5 +535,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   bool isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  List<double> _getWeekProgress(HabitViewModel viewModel) {
+    // Get Monday of the current week
+    final now = DateTime.now();
+    final monday = now.subtract(Duration(days: now.weekday - 1));
+    
+    // Calculate progress for each day of the week (Mon-Sun)
+    return List.generate(7, (index) {
+      final dayDate = monday.add(Duration(days: index));
+      return viewModel.getCompletionProgress(dayDate);
+    });
   }
 }
