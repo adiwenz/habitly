@@ -177,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.all(4),
                 child: ProgressRing(
                   progress: progress,
-                  backgroundColor: dayColor.withOpacity(0.5),
+                  backgroundColor: dayColor.withOpacity(0.8),
                   color: dayColor,
                   // Req: "Ring progress uses a gradient tint derived from the habit colors OR a single bright accent"
                   // Let's use a nice accent color, maybe dependent on progress or just static.
