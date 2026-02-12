@@ -21,22 +21,22 @@ class AppColors {
     Color(0xFFFFC6FF), // Purple/Pinkish
   ];
 
-  // Curated 30-Color Palette
+  // Curated 20-Color Palette (Vibrant & Distinct)
   static const List<Color> rainbow = [
-    // Pinks & Reds (6)
-    Color(0xFFFFCCD5), Color(0xFFFF5D8F), Color(0xFFFF87AB), Color(0xFFE08E88), Color(0xFFF25F5C), Color(0xFFD00000),
+    // Pinks & Reds (4)
+    Color(0xFFFFCCD5), Color(0xFFFF5D8F), Color(0xFFF25F5C), Color(0xFFD00000),
     
-    // Oranges & Yellows (6)
-    Color(0xFFFFF3B0), Color(0xFFFFD60A), Color(0xFFF6E75C), Color(0xFFFFC300), Color(0xFFFFA900), Color(0xFFE09F3E),
+    // Oranges & Yellows (3)
+    Color(0xFFFFD60A), Color(0xFFFFC300), Color(0xFFE09F3E),
 
-    // Greens (6)
-    Color(0xFFD9ED92), Color(0xFF8AFF80), Color(0xFFB5E48C), Color(0xFFCCFF33), Color(0xFF76C893), Color(0xFF38B000),
+    // Greens (4)
+    Color(0xFFD9ED92), Color(0xFFB5E48C), Color(0xFF76C893), Color(0xFF38B000),
 
-    // Blues & Teals (6)
-    Color(0xFFADE8F4), Color(0xFF66E0FF), Color(0xFF48BFE3), Color(0xFF64DFDF), Color(0xFF4CC9F0), Color(0xFF4361EE),
+    // Blues & Teals (4)
+    Color(0xFFADE8F4), Color(0xFF48BFE3), Color(0xFF4CC9F0), Color(0xFF4361EE),
 
-    // Purples & Neutrals (6)
-    Color(0xFFE0B1CB), Color(0xFF9C88FF), Color(0xFF7209B7), Color(0xFFF72585), Color(0xFF560BAD), Color(0xFF4A4E69),
+    // Purples & Neutrals (5)
+    Color(0xFFE0B1CB), Color(0xFF9C88FF), Color(0xFF7209B7), Color(0xFFF72585), Color(0xFF4A4E69),
   ];
 
   static const List<Color> palette = rainbow; // Use rainbow for habit selection
