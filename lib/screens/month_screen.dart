@@ -120,8 +120,8 @@ class _MonthScreenState extends State<MonthScreen> {
                   padding: const EdgeInsets.all(2), // slight padding for selection border
                   child: ProgressRing(
                     progress: progress,
-                    backgroundColor: dayColor.withOpacity(0.5),
-                    color: dayColor,
+                    backgroundColor: dayColor.withOpacity(0.2),
+                    color: AppColors.darken(dayColor, 0.2),
                     size: 40, 
                     strokeWidth: 3,
                     child: Text(

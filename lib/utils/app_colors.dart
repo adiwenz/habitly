@@ -30,7 +30,7 @@ class AppColors {
     Color(0xFFFFD60A), Color(0xFFFFC300), Color(0xFFE09F3E),
 
     // Greens (4)
-    Color(0xFFD9ED92), Color(0xFFB5E48C), Color(0xFF76C893), Color(0xFF38B000),
+    Color(0xFFD9ED92), Color(0xFFB5E48C), Color(0xFF76C893), Color(0xFF45D602),
 
     // Blues & Teals (4)
     Color(0xFFADE8F4), Color(0xFF48BFE3), Color(0xFF4CC9F0), Color(0xFF4361EE),
@@ -40,4 +40,11 @@ class AppColors {
   ];
 
   static const List<Color> palette = rainbow; // Use rainbow for habit selection
+
+  static Color darken(Color color, [double amount = .3]) {
+    assert(amount >= 0 && amount <= 1);
+    final hsl = HSLColor.fromColor(color);
+    final hslDark = hsl.withLightness((hsl.lightness - amount).clamp(0.0, 0.6));
+    return hslDark.toColor();
+  }
 }
