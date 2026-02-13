@@ -11,6 +11,7 @@ class SubscriptionProvider extends ChangeNotifier {
   
   bool _hasProAccess = false;
   bool _isLoading = false;
+  bool _isPurchaseInFlight = false;
   CustomerInfo? _customerInfo;
   Offerings? _offerings;
   StreamSubscription? _customerInfoSubscription;
@@ -22,6 +23,7 @@ class SubscriptionProvider extends ChangeNotifier {
   // Getters
   bool get hasProAccess => _hasProAccess;
   bool get isLoading => _isLoading;
+  bool get isPurchaseInFlight => _isPurchaseInFlight;
   CustomerInfo? get customerInfo => _customerInfo;
   Offerings? get offerings => _offerings;
 
@@ -82,12 +84,14 @@ class SubscriptionProvider extends ChangeNotifier {
   Future<bool> purchasePackage(Package package) async {
     try {
       _isLoading = true;
+      _isPurchaseInFlight = true;
       notifyListeners();
 
       _customerInfo = await _revenueCatService.purchasePackage(package);
       _hasProAccess = _revenueCatService.hasProEntitlement();
       
       _isLoading = false;
+      _isPurchaseInFlight = false;
       notifyListeners();
       
       return _hasProAccess;
@@ -95,6 +99,7 @@ class SubscriptionProvider extends ChangeNotifier {
       final errorCode = PurchasesErrorHelper.getErrorCode(e);
       
       _isLoading = false;
+      _isPurchaseInFlight = false;
       notifyListeners();
       
       // Return false for user cancellation (not an error)
@@ -102,9 +107,10 @@ class SubscriptionProvider extends ChangeNotifier {
         return false;
       }
       
-      rethrow;
+      throw e;
     } catch (e) {
       _isLoading = false;
+      _isPurchaseInFlight = false;
       notifyListeners();
       rethrow;
     }

@@ -37,9 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _audioPlayer.setAudioContext(AudioContext(
       iOS: AudioContextIOS(
         category: AVAudioSessionCategory.ambient,
-        options: [
-          AVAudioSessionOptions.mixWithOthers,
-        ],
+        options: {},
       ),
       android: AudioContextAndroid(
         isSpeakerphoneOn: true,
