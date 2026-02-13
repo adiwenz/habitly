@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../viewmodels/habit_view_model.dart';
 import '../utils/app_colors.dart';
 import '../widgets/star_progress.dart';
+import '../widgets/sparkle_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class MonthScreen extends StatefulWidget {
@@ -36,49 +37,69 @@ class _MonthScreenState extends State<MonthScreen> {
     return Consumer<HabitViewModel>(
       builder: (context, viewModel, child) {
         return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            backgroundColor: AppColors.background,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-              onPressed: () => Navigator.pop(context),
+          body: Container(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment.topLeft,
+                radius: 1.5,
+                colors: AppColors.backgroundGradientColors,
+                stops: AppColors.backgroundGradientStops,
+              ),
             ),
-            title: Row(
-              mainAxisSize: MainAxisSize.min,
+            child: Column(
               children: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.chevron_left,
-                    color: AppColors.textPrimary,
-                  ),
-                  onPressed: () => _changeMonth(-1),
-                ),
-                Text(
-                  DateFormat('MMMM yyyy').format(_focusedMonth),
-                  style: GoogleFonts.nunito(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                // Only show forward chevron if not viewing current month
-                if (!_isCurrentMonth())
-                  IconButton(
+                AppBar(
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  leading: IconButton(
                     icon: const Icon(
-                      Icons.chevron_right,
+                      Icons.arrow_back,
                       color: AppColors.textPrimary,
                     ),
-                    onPressed: () => _changeMonth(1),
-                  )
-                else
-                  const SizedBox(width: 48), // Maintain spacing when hidden
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  title: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(
+                          Icons.chevron_left,
+                          color: AppColors.textPrimary,
+                        ),
+                        onPressed: () => _changeMonth(-1),
+                      ),
+                      Text(
+                        DateFormat('MMMM yyyy').format(_focusedMonth),
+                        style: GoogleFonts.nunito(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      // Only show forward chevron if not viewing current month
+                      if (!_isCurrentMonth())
+                        IconButton(
+                          icon: const Icon(
+                            Icons.chevron_right,
+                            color: AppColors.textPrimary,
+                          ),
+                          onPressed: () => _changeMonth(1),
+                        )
+                      else
+                        const SizedBox(
+                          width: 48,
+                        ), // Maintain spacing when hidden
+                    ],
+                  ),
+                  centerTitle: true,
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: _buildHabitTrackingGrid(context, viewModel),
+                  ),
+                ),
               ],
             ),
-            centerTitle: true,
-          ),
-          body: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: _buildHabitTrackingGrid(context, viewModel),
           ),
         );
       },
@@ -209,8 +230,17 @@ class _MonthScreenState extends State<MonthScreen> {
                     width: circleSize,
                     height: circleSize,
                     decoration: BoxDecoration(
-                      color: color,
+                      gradient: LinearGradient(
+                        colors: AppColors.rainbowGradient,
+                      ),
                       shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: color.withOpacity(0.3),
+                          blurRadius: 8,
+                          spreadRadius: 1,
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -247,60 +277,83 @@ class _MonthScreenState extends State<MonthScreen> {
         final date = DateTime(_focusedMonth.year, _focusedMonth.month, day);
         final isToday = DateUtils.isSameDay(date, today);
 
-        return Container(
-          decoration: BoxDecoration(
-            color: isToday ? AppColors.primary.withOpacity(0.05) : null,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          margin: const EdgeInsets.only(bottom: 4),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: [
-              SizedBox(width: spacing),
-              // Day number
-              SizedBox(
-                width: dayColumnWidth,
-                child: Center(
-                  child: Text(
-                    day.toString(),
-                    style: GoogleFonts.nunito(
-                      color: isToday
-                          ? AppColors.primary
-                          : AppColors.textPrimary,
-                      fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
+        return Stack(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                gradient: isToday
+                    ? LinearGradient(colors: AppColors.rainbowGradient)
+                    : null,
+                color: isToday ? null : Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: isToday
+                    ? [
+                        BoxShadow(
+                          color: AppColors.rainbowGradient[2].withOpacity(0.3),
+                          blurRadius: 12,
+                          spreadRadius: 2,
+                        ),
+                      ]
+                    : null,
               ),
-              SizedBox(width: spacing),
-              // Stars for each habit
-              ...habits.map((habit) {
-                final progress = _getHabitProgressForDate(
-                  viewModel,
-                  habit,
-                  date,
-                );
-                final color = Color(habit.color);
-
-                return Row(
-                  children: [
-                    Container(
-                      width: habitColumnWidth,
-                      child: Center(
-                        child: StarProgress(
-                          progress: progress,
-                          color: color,
-                          size: starSize,
+              margin: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  SizedBox(width: spacing),
+                  // Day number
+                  SizedBox(
+                    width: dayColumnWidth,
+                    child: Center(
+                      child: Text(
+                        day.toString(),
+                        style: GoogleFonts.nunito(
+                          color: isToday ? Colors.white : AppColors.textPrimary,
+                          fontWeight: isToday
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          fontSize: 14,
                         ),
                       ),
                     ),
-                    SizedBox(width: spacing),
-                  ],
-                );
-              }).toList(),
-            ],
-          ),
+                  ),
+                  SizedBox(width: spacing),
+                  // Stars for each habit
+                  ...habits.map((habit) {
+                    final progress = _getHabitProgressForDate(
+                      viewModel,
+                      habit,
+                      date,
+                    );
+                    final color = Color(habit.color);
+
+                    return Row(
+                      children: [
+                        Container(
+                          width: habitColumnWidth,
+                          child: Center(
+                            child: StarProgress(
+                              progress: progress,
+                              color: color,
+                              size: starSize,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: spacing),
+                      ],
+                    );
+                  }).toList(),
+                ],
+              ),
+            ),
+            if (isToday)
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: SparkleWidget(show: true, color: Colors.white),
+              ),
+          ],
         );
       }),
     );

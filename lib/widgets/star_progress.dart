@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'sparkle_widget.dart';
 
 class StarProgress extends StatelessWidget {
   final double progress; // 0.0 to 1.0
@@ -17,7 +18,12 @@ class StarProgress extends StatelessWidget {
     if (progress == 0.0) {
       return Icon(Icons.star_border, color: color.withOpacity(0.3), size: size);
     } else if (progress >= 1.0) {
-      return Icon(Icons.star, color: color, size: size);
+      return Stack(
+        children: [
+          Icon(Icons.star, color: color, size: size),
+          Positioned.fill(child: SparkleWidget(show: true, color: color)),
+        ],
+      );
     } else {
       // Partial fill using stack
       return SizedBox(
