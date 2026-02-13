@@ -18,6 +18,8 @@ dependencies:
   uuid: ^4.0.0
   google_fonts: ^6.1.0
   path_provider: ^2.1.0
+  purchases_flutter: ^9.12.0
+  purchases_ui_flutter: ^9.12.0
 
 dev_dependencies:
   flutter_test:

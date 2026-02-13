@@ -4,12 +4,15 @@ import 'package:intl/intl.dart';
 import 'package:confetti/confetti.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../viewmodels/habit_view_model.dart';
+import '../viewmodels/subscription_provider.dart';
 import '../utils/app_colors.dart';
-import '../widgets/progress_ring.dart';
 import '../widgets/confetti_overlay.dart';
 import '../widgets/weekly_bar_progress.dart';
+import '../widgets/premium_gate_widget.dart';
 import 'add_habit_screen.dart';
 import 'month_screen.dart';
+import 'paywall_screen.dart';
+import 'customer_center_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -133,24 +136,45 @@ class _HomeScreenState extends State<HomeScreen> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            Text(
-              "Your Habits",
-              style: GoogleFonts.nunito(
-                color: AppColors.textPrimary,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              children: [
+                Text(
+                  "Your Habits",
+                  style: GoogleFonts.nunito(
+                    color: AppColors.textPrimary,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Consumer<SubscriptionProvider>(
+                  builder: (context, subscriptionProvider, _) {
+                    if (subscriptionProvider.hasProAccess) {
+                      return const PremiumBadge();
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ],
             ),
           ],
         ),
-        IconButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const MonthScreen()),
-            );
-          },
-          icon: const Icon(Icons.calendar_month_rounded, color: AppColors.primary),
+        Row(
+          children: [
+            IconButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MonthScreen()),
+                );
+              },
+              icon: const Icon(Icons.calendar_month_rounded, color: AppColors.primary),
+            ),
+            IconButton(
+              onPressed: () => _showSettingsMenu(context),
+              icon: const Icon(Icons.settings, color: AppColors.primary),
+            ),
+          ],
         ),
       ],
     );
@@ -586,5 +610,204 @@ class _HomeScreenState extends State<HomeScreen> {
       final dayDate = monday.add(Duration(days: index));
       return viewModel.getCompletionProgress(dayDate);
     });
+  }
+
+  void _showSettingsMenu(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Consumer<SubscriptionProvider>(
+          builder: (context, subscriptionProvider, _) {
+            final hasProAccess = subscriptionProvider.hasProAccess;
+            
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Settings',
+                      style: GoogleFonts.nunito(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    
+                    // Subscription Status
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: hasProAccess
+                            ? const LinearGradient(
+                                colors: [Color(0xFFFFD700), Color(0xFFFFA500)],
+                              )
+                            : null,
+                        color: hasProAccess ? null : AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            hasProAccess ? Icons.star : Icons.star_border,
+                            color: hasProAccess ? Colors.white : AppColors.textSecondary,
+                            size: 32,
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  hasProAccess ? 'Teset Pro' : 'Free Plan',
+                                  style: GoogleFonts.nunito(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: hasProAccess ? Colors.white : AppColors.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  hasProAccess
+                                      ? 'You have access to all premium features'
+                                      : 'Upgrade to unlock premium features',
+                                  style: GoogleFonts.nunito(
+                                    fontSize: 14,
+                                    color: hasProAccess
+                                        ? Colors.white.withOpacity(0.9)
+                                        : AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    
+                    const SizedBox(height: 16),
+                    
+                    // Upgrade Button (if not pro)
+                    if (!hasProAccess)
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const PaywallScreen(),
+                                fullscreenDialog: true,
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            'Upgrade to Pro',
+                            style: GoogleFonts.nunito(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    
+                    // Manage Subscription (if pro)
+                    if (hasProAccess)
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const CustomerCenterScreen(),
+                              ),
+                            );
+                          },
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            side: const BorderSide(color: AppColors.primary),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            'Manage Subscription',
+                            style: GoogleFonts.nunito(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    
+                    const SizedBox(height: 16),
+                    
+                    // Restore Purchases
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: () async {
+                          try {
+                            await subscriptionProvider.restorePurchases();
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    subscriptionProvider.hasProAccess
+                                        ? 'Purchases restored successfully!'
+                                        : 'No purchases found to restore',
+                                  ),
+                                  backgroundColor: subscriptionProvider.hasProAccess
+                                      ? Colors.green
+                                      : Colors.orange,
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Failed to restore purchases: $e'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        },
+                        child: Text(
+                          'Restore Purchases',
+                          style: GoogleFonts.nunito(
+                            fontSize: 14,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 }

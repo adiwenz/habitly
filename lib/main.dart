@@ -8,6 +8,9 @@ import 'models/daily_completion.dart';
 import 'repositories/habit_repository.dart';
 import 'repositories/completion_repository.dart';
 import 'viewmodels/habit_view_model.dart';
+import 'viewmodels/subscription_provider.dart';
+import 'services/revenue_cat_service.dart';
+import 'config/app_config.dart'; // Added this import
 import 'screens/home_screen.dart';
 import 'utils/app_colors.dart';
 
@@ -24,6 +27,17 @@ void main() async {
   // Open Boxes
   final habitBox = await Hive.openBox<Habit>('habits');
   final completionBox = await Hive.openBox<DailyCompletion>('completions');
+  
+  // Initialize app configuration
+  await AppConfig().initialize(); // Added this line
+  
+  // Initialize RevenueCat SDK
+  try {
+    await RevenueCatService().initialize();
+  } catch (e) {
+    debugPrint('Failed to initialize RevenueCat: $e');
+    // Continue app startup even if RevenueCat fails
+  }
   
   // Setup System UI Overlay Style for cleaner look
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
@@ -47,6 +61,9 @@ void main() async {
           ),
           update: (context, habitRepo, completionRepo, previous) => 
               previous ?? HabitViewModel(habitRepo, completionRepo),
+        ),
+        ChangeNotifierProvider<SubscriptionProvider>(
+          create: (_) => SubscriptionProvider(RevenueCatService()),
         ),
       ],
       child: const HabitTrackerApp(),
