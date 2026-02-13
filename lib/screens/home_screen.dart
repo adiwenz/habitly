@@ -12,7 +12,7 @@ import '../widgets/premium_gate_widget.dart';
 import 'add_habit_screen.dart';
 import 'month_screen.dart';
 import 'paywall_screen.dart';
-import 'customer_center_screen.dart';
+import 'subscription_management_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -784,9 +784,11 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               const Icon(Icons.star, color: Color(0xFFFFD700), size: 28),
               const SizedBox(width: 12),
-              Text(
-                'Habit Limit Reached',
-                style: GoogleFonts.nunito(fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'Habit Limit Reached',
+                  style: GoogleFonts.nunito(fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
@@ -965,38 +967,38 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     
-                    if (!hasProAccess) const SizedBox(height: 12),
-                    // Manage Subscription (if pro)
-                    if (hasProAccess)
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const CustomerCenterScreen(),
-                              ),
-                            );
-                          },
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            side: const BorderSide(color: AppColors.primary),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                      if (!hasProAccess) const SizedBox(height: 12),
+                    
+                    // Manage Plan (for everyone)
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SubscriptionManagementScreen(),
                             ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          side: const BorderSide(color: AppColors.primary),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
-                          child: Text(
-                            'Manage Subscription',
-                            style: GoogleFonts.nunito(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
-                            ),
+                        ),
+                        child: Text(
+                          hasProAccess ? 'Manage Subscription' : 'View Plans',
+                          style: GoogleFonts.nunito(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
+                    ),
                     
                     const SizedBox(height: 16),
                     
