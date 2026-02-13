@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../viewmodels/habit_view_model.dart';
 import '../utils/app_colors.dart';
-import '../widgets/progress_ring.dart';
+import '../widgets/star_progress.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class MonthScreen extends StatefulWidget {
@@ -21,6 +21,12 @@ class _MonthScreenState extends State<MonthScreen> {
       _focusedMonth = DateTime(_focusedMonth.year, _focusedMonth.month + offset, 1);
     });
   }
+
+  bool _isCurrentMonth() {
+    final now = DateTime.now();
+    return _focusedMonth.year == now.year && _focusedMonth.month == now.month;
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -47,119 +53,203 @@ class _MonthScreenState extends State<MonthScreen> {
                   style: GoogleFonts.nunito(
                       color: AppColors.textPrimary, fontWeight: FontWeight.bold),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.chevron_right, color: AppColors.textPrimary),
-                  onPressed: () => _changeMonth(1),
-                ),
+                // Only show forward chevron if not viewing current month
+                if (!_isCurrentMonth())
+                  IconButton(
+                    icon: const Icon(Icons.chevron_right, color: AppColors.textPrimary),
+                    onPressed: () => _changeMonth(1),
+                  )
+                else
+                  const SizedBox(width: 48), // Maintain spacing when hidden
               ],
             ),
             centerTitle: true,
           ),
           body: Padding(
             padding: const EdgeInsets.all(16.0),
-            child: _buildCalendarGrid(context, viewModel),
+            child: _buildHabitTrackingGrid(context, viewModel),
           ),
         );
       },
     );
   }
 
-  Widget _buildCalendarGrid(BuildContext context, HabitViewModel viewModel) {
+  Widget _buildHabitTrackingGrid(BuildContext context, HabitViewModel viewModel) {
+    final habits = viewModel.activeHabits;
     final daysInMonth = DateUtils.getDaysInMonth(_focusedMonth.year, _focusedMonth.month);
-    final firstDayOfMonth = DateTime(_focusedMonth.year, _focusedMonth.month, 1);
-    final startingWeekday = firstDayOfMonth.weekday; // 1 = Mon, 7 = Sun
 
-    // Adjust for Sunday start if needed, but let's stick to Mon-Sun as per ISO/Flutter default mostly
-    // or standard calendar grid. 
-    // Let's assume Mon start for consistency with "This Week" usually being Mon-Sun in many apps, 
-    // or standard GridView. It's safe to just layout linearly with offset.
-    
-    // Calculate leading empty cells (if 1st is Wed (3), we need 2 empty cells: Mon, Tue)
-    final leadingEmptyCells = startingWeekday - 1;
+    if (habits.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.grid_off, size: 64, color: AppColors.textSecondary.withOpacity(0.5)),
+            const SizedBox(height: 16),
+            Text(
+              "No habits to track",
+              style: GoogleFonts.nunito(
+                color: AppColors.textSecondary,
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "Add habits to see your tracking grid",
+              style: GoogleFonts.nunito(
+                color: AppColors.textSecondary.withOpacity(0.7),
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Calculate dynamic sizing - day column is fixed, habits share remaining space
+    final screenWidth = MediaQuery.of(context).size.width - 32; // Account for padding
+    final dayColumnWidth = 40.0; // Fixed width for day column to prevent wrapping
+    final spacing = 4.0; // Minimal consistent spacing
+    final habitColumns = habits.length;
+    final totalSpacing = spacing * (habitColumns + 2); // Before day, between each, after last
+    final availableWidthForHabits = screenWidth - dayColumnWidth - totalSpacing;
+    final habitColumnWidth = availableWidthForHabits / habitColumns;
+    final starSize = (habitColumnWidth * 0.5).clamp(12.0, 20.0);
+    final circleSize = (habitColumnWidth * 0.55).clamp(14.0, 24.0);
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildWeekDaysHeader(),
+        // Header row with habit colors
+        _buildHeaderRow(habits, dayColumnWidth, habitColumnWidth, circleSize, spacing),
         const SizedBox(height: 16),
+        const Divider(height: 1),
+        const SizedBox(height: 8),
+        // Grid with days and stars
         Expanded(
-          child: GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8,
-            ),
-            itemCount: daysInMonth + leadingEmptyCells,
-            itemBuilder: (context, index) {
-              if (index < leadingEmptyCells) {
-                return const SizedBox.shrink();
-              }
-              
-              final day = index - leadingEmptyCells + 1;
-              final date = DateTime(_focusedMonth.year, _focusedMonth.month, day);
-              final progress = viewModel.getCompletionProgress(date);
-              final isToday = DateUtils.isSameDay(date, DateTime.now());
-              final isSelected = DateUtils.isSameDay(date, viewModel.selectedDate);
-
-              final dayColor = AppColors.rainbow[day % AppColors.rainbow.length];
-
-              return GestureDetector(
-                onTap: () {
-                  viewModel.selectDate(date);
-                  Navigator.pop(context); // Return to home with new date
-                },
-                child: Container(
-                  decoration: isSelected
-                      ? BoxDecoration(
-                          border: Border.all(
-                              color: dayColor, 
-                              width: 2
-                          ),
-                          borderRadius: BorderRadius.circular(50),
-                        )
-                      : null,
-                  padding: const EdgeInsets.all(2), // slight padding for selection border
-                  child: ProgressRing(
-                    progress: progress,
-                    backgroundColor: dayColor.withOpacity(0.2),
-                    color: AppColors.darken(dayColor, 0.2),
-                    size: 40, 
-                    strokeWidth: 3,
-                    child: Text(
-                      day.toString(),
-                      style: GoogleFonts.nunito(
-                        color: isToday 
-                            ? dayColor 
-                            : (date.month != DateTime.now().month || date.year != DateTime.now().year) 
-                              ? AppColors.textPrimary // Past/future months
-                              : AppColors.textPrimary,
-                        fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
+          child: SingleChildScrollView(
+            child: _buildGrid(viewModel, habits, daysInMonth, dayColumnWidth, habitColumnWidth, starSize, spacing),
           ),
         ),
       ],
     );
   }
-  
-  Widget _buildWeekDaysHeader() {
-    final weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  Widget _buildHeaderRow(List habits, double dayColumnWidth, double habitColumnWidth, double circleSize, double spacing) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: weekDays.map((day) => 
-        Expanded(
+      children: [
+        SizedBox(width: spacing),
+        // Day column header
+        SizedBox(
+          width: dayColumnWidth,
           child: Center(
             child: Text(
-              day,
+              'Day',
               style: GoogleFonts.nunito(
-                  color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
             ),
           ),
-        )
-      ).toList(),
+        ),
+        SizedBox(width: spacing),
+        // Habit column headers - just colored circles, no names
+        ...habits.map((habit) {
+          final color = Color(habit.color);
+          return Row(
+            children: [
+              Container(
+                width: habitColumnWidth,
+                child: Center(
+                  child: Container(
+                    width: circleSize,
+                    height: circleSize,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: spacing),
+            ],
+          );
+        }).toList(),
+      ],
     );
+  }
+
+  Widget _buildGrid(HabitViewModel viewModel, List habits, int daysInMonth, double dayColumnWidth, double habitColumnWidth, double starSize, double spacing) {
+    final today = DateTime.now();
+    final currentDay = today.day;
+    final isCurrentMonth = _focusedMonth.year == today.year && _focusedMonth.month == today.month;
+    
+    // Only show days up to today if viewing current month, otherwise show all days
+    final maxDay = isCurrentMonth ? currentDay : daysInMonth;
+    
+    return Column(
+      children: List.generate(maxDay, (dayIndex) {
+        // Count backwards from today/end of month
+        final day = maxDay - dayIndex;
+        final date = DateTime(_focusedMonth.year, _focusedMonth.month, day);
+        final isToday = DateUtils.isSameDay(date, today);
+
+        return Container(
+          decoration: BoxDecoration(
+            color: isToday ? AppColors.primary.withOpacity(0.05) : null,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          margin: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              SizedBox(width: spacing),
+              // Day number
+              SizedBox(
+                width: dayColumnWidth,
+                child: Center(
+                  child: Text(
+                    day.toString(),
+                    style: GoogleFonts.nunito(
+                      color: isToday ? AppColors.primary : AppColors.textPrimary,
+                      fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: spacing),
+              // Stars for each habit
+              ...habits.map((habit) {
+                final progress = _getHabitProgressForDate(viewModel, habit, date);
+                final color = Color(habit.color);
+                
+                return Row(
+                  children: [
+                    Container(
+                      width: habitColumnWidth,
+                      child: Center(
+                        child: StarProgress(
+                          progress: progress,
+                          color: color,
+                          size: starSize,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: spacing),
+                  ],
+                );
+              }).toList(),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  double _getHabitProgressForDate(HabitViewModel viewModel, dynamic habit, DateTime date) {
+    final count = viewModel.getHabitCompletionCountForDate(habit.id, date);
+    final progress = count / habit.targetCount;
+    return progress.clamp(0.0, 1.0);
   }
 }

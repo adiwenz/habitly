@@ -79,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       weekProgress: _getWeekProgress(viewModel),
                       dayColors: AppColors.weekRainbow,
                       selectedDate: viewModel.selectedDate,
-                      onDayTap: (date) => viewModel.selectDate(date),
+                      onDayTap: (date) => _handleDayTap(context, viewModel, date),
                     ), 
                     const SizedBox(height: 24),
                     Expanded(
@@ -537,6 +537,43 @@ class _HomeScreenState extends State<HomeScreen> {
 
   bool isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  void _handleDayTap(BuildContext context, HabitViewModel viewModel, DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final selectedDay = DateTime(date.year, date.month, date.day);
+    
+    if (selectedDay.isAfter(today)) {
+      // Show dialog for future dates
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: AppColors.background,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: Text(
+            "Future Date",
+            style: GoogleFonts.nunito(fontWeight: FontWeight.bold),
+          ),
+          content: Text(
+            "You cannot edit habits for future dates.",
+            style: GoogleFonts.nunito(),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                "OK",
+                style: GoogleFonts.nunito(color: AppColors.primary),
+              ),
+            ),
+          ],
+        ),
+      );
+    } else {
+      // Allow selection for today and past dates
+      viewModel.selectDate(date);
+    }
   }
 
   List<double> _getWeekProgress(HabitViewModel viewModel) {

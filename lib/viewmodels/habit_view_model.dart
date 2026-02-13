@@ -189,4 +189,10 @@ class HabitViewModel extends ChangeNotifier {
     
     return totalCompleted / totalTarget;
   }
+
+  int getHabitCompletionCountForDate(String habitId, DateTime date) {
+    final key = _getDateKey(date);
+    final completedIds = _completionRepository.getCompletedHabitIds(key);
+    return completedIds.where((id) => id == habitId).length;
+  }
 }
