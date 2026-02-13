@@ -420,13 +420,13 @@ class SubscriptionManagementScreen extends StatelessWidget {
   }
 
   Future<void> _handleDowngrade(BuildContext context, SubscriptionProvider provider) async {
-    // Show confirmation dialog
-    final confirmed = await showDialog<bool>(
+    // Show informational dialog
+    await showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(
-          "Switch to Free Plan?",
+          "Manage Subscription",
           style: GoogleFonts.nunito(fontWeight: FontWeight.bold),
         ),
         content: Column(
@@ -434,59 +434,32 @@ class SubscriptionManagementScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "You'll lose access to:",
+              "To cancel your subscription or change plans, please go to your device settings:",
               style: GoogleFonts.nunito(),
             ),
-            const SizedBox(height: 12),
-            _buildBulletPoint("Unlimited habits"),
-            _buildBulletPoint("Advanced analytics"),
-            _buildBulletPoint("Priority support"),
             const SizedBox(height: 16),
             Text(
-              "You can upgrade again anytime.",
+              "Settings > Apple ID > Subscriptions",
+              style: GoogleFonts.nunito(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              "Your Pro features will remain active until the end of the current billing period.",
               style: GoogleFonts.nunito(color: AppColors.textSecondary),
             ),
           ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(context),
             child: Text(
-              "Cancel",
-              style: GoogleFonts.nunito(color: AppColors.textSecondary),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red[400],
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: Text(
-              "Confirm Switch",
-              style: GoogleFonts.nunito(color: Colors.white, fontWeight: FontWeight.bold),
+              "Close",
+              style: GoogleFonts.nunito(fontWeight: FontWeight.bold),
             ),
           ),
         ],
       ),
     );
-
-    if (confirmed == true && context.mounted) {
-      try {
-        await provider.downgradeToFree();
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Switched to Free Plan")),
-          );
-        }
-      } catch (e) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("Error switching plan: $e")),
-          );
-        }
-      }
-    }
   }
 
   Widget _buildBulletPoint(String text) {

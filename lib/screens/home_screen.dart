@@ -213,11 +213,18 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
+    final subscriptionProvider = Provider.of<SubscriptionProvider>(context);
+    final hasProAccess = subscriptionProvider.hasProAccess;
+
     return ReorderableListView.builder(
       itemCount: habits.length + 1, // +1 for padding
-      buildDefaultDragHandles: true, // Enable default long-press to drag
+      buildDefaultDragHandles: false, // Disable default long-press to drag
       onReorder: (oldIndex, newIndex) {
         if (oldIndex < habits.length && newIndex <= habits.length) {
+          // Adjust newIndex if necessary (ReorderableListView quirk)
+          if (oldIndex < newIndex) {
+            newIndex -= 1;
+          }
           viewModel.reorderHabits(oldIndex, newIndex);
         }
       },
@@ -229,6 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
       },
       itemBuilder: (context, index) {
         if (index == habits.length) {
+          // Bottom padding, not draggable
           return SizedBox(key: const ValueKey('bottom_padding'), height: 80);
         }
         final habit = habits[index];
@@ -236,14 +244,10 @@ class _HomeScreenState extends State<HomeScreen> {
         final isCompleted = completionCount >= habit.targetCount;
         final color = Color(habit.color);
         
-        // Check if this habit is locked for free users (6th habit and beyond)
-        return Consumer<SubscriptionProvider>(
-          key: ValueKey(habit.id),
-          builder: (context, subscriptionProvider, _) {
-            final hasProAccess = subscriptionProvider.hasProAccess;
-            final isLocked = !hasProAccess && index >= 5; // Lock habits 6+ for free users
+        final isLocked = !hasProAccess && index >= 5; // Lock habits 6+ for free users
 
-            return Padding(
+        Widget habitCard = Padding(
+              key: ValueKey(habit.id),
               padding: const EdgeInsets.only(bottom: 12.0),
               child: Opacity(
                 opacity: isLocked ? 0.4 : 1.0, // Gray out locked habits
@@ -426,7 +430,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             );
-          },
+
+        if (isLocked) {
+          return habitCard;
+        }
+
+        return ReorderableDragStartListener(
+          index: index,
+          key: ValueKey(habit.id),
+          child: habitCard,
         );
       }
     );
