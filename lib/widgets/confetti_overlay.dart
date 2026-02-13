@@ -6,11 +6,8 @@ class ConfettiOverlay extends StatelessWidget {
   final ConfettiController controller;
   final Widget? child;
 
-  const ConfettiOverlay({
-    Key? key,
-    required this.controller,
-    this.child,
-  }) : super(key: key);
+  const ConfettiOverlay({Key? key, required this.controller, this.child})
+    : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +25,9 @@ class ConfettiOverlay extends StatelessWidget {
               Colors.blue,
               Colors.pink,
               Colors.orange,
-              Colors.purple
+              Colors.purple,
             ],
-            createParticlePath: drawStar, 
+            createParticlePath: drawStar,
           ),
         ),
       ],
@@ -53,10 +50,14 @@ class ConfettiOverlay extends StatelessWidget {
     path.moveTo(size.width, halfWidth);
 
     for (double step = 0; step < fullAngle; step += degreesPerStep) {
-      path.lineTo(halfWidth + externalRadius * cos(step),
-          halfWidth + externalRadius * sin(step));
-      path.lineTo(halfWidth + internalRadius * cos(step + halfDegreesPerStep),
-          halfWidth + internalRadius * sin(step + halfDegreesPerStep));
+      path.lineTo(
+        halfWidth + externalRadius * cos(step),
+        halfWidth + externalRadius * sin(step),
+      );
+      path.lineTo(
+        halfWidth + internalRadius * cos(step + halfDegreesPerStep),
+        halfWidth + internalRadius * sin(step + halfDegreesPerStep),
+      );
     }
     path.close();
     return path;

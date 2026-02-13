@@ -18,7 +18,11 @@ class _MonthScreenState extends State<MonthScreen> {
 
   void _changeMonth(int offset) {
     setState(() {
-      _focusedMonth = DateTime(_focusedMonth.year, _focusedMonth.month + offset, 1);
+      _focusedMonth = DateTime(
+        _focusedMonth.year,
+        _focusedMonth.month + offset,
+        1,
+      );
     });
   }
 
@@ -26,7 +30,6 @@ class _MonthScreenState extends State<MonthScreen> {
     final now = DateTime.now();
     return _focusedMonth.year == now.year && _focusedMonth.month == now.month;
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -45,18 +48,26 @@ class _MonthScreenState extends State<MonthScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.chevron_left, color: AppColors.textPrimary),
+                  icon: const Icon(
+                    Icons.chevron_left,
+                    color: AppColors.textPrimary,
+                  ),
                   onPressed: () => _changeMonth(-1),
                 ),
                 Text(
                   DateFormat('MMMM yyyy').format(_focusedMonth),
                   style: GoogleFonts.nunito(
-                      color: AppColors.textPrimary, fontWeight: FontWeight.bold),
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 // Only show forward chevron if not viewing current month
                 if (!_isCurrentMonth())
                   IconButton(
-                    icon: const Icon(Icons.chevron_right, color: AppColors.textPrimary),
+                    icon: const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textPrimary,
+                    ),
                     onPressed: () => _changeMonth(1),
                   )
                 else
@@ -74,16 +85,26 @@ class _MonthScreenState extends State<MonthScreen> {
     );
   }
 
-  Widget _buildHabitTrackingGrid(BuildContext context, HabitViewModel viewModel) {
+  Widget _buildHabitTrackingGrid(
+    BuildContext context,
+    HabitViewModel viewModel,
+  ) {
     final habits = viewModel.activeHabits;
-    final daysInMonth = DateUtils.getDaysInMonth(_focusedMonth.year, _focusedMonth.month);
+    final daysInMonth = DateUtils.getDaysInMonth(
+      _focusedMonth.year,
+      _focusedMonth.month,
+    );
 
     if (habits.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.grid_off, size: 64, color: AppColors.textSecondary.withOpacity(0.5)),
+            Icon(
+              Icons.grid_off,
+              size: 64,
+              color: AppColors.textSecondary.withOpacity(0.5),
+            ),
             const SizedBox(height: 16),
             Text(
               "No habits to track",
@@ -106,11 +127,14 @@ class _MonthScreenState extends State<MonthScreen> {
     }
 
     // Calculate dynamic sizing - day column is fixed, habits share remaining space
-    final screenWidth = MediaQuery.of(context).size.width - 32; // Account for padding
-    final dayColumnWidth = 40.0; // Fixed width for day column to prevent wrapping
+    final screenWidth =
+        MediaQuery.of(context).size.width - 32; // Account for padding
+    final dayColumnWidth =
+        40.0; // Fixed width for day column to prevent wrapping
     final spacing = 4.0; // Minimal consistent spacing
     final habitColumns = habits.length;
-    final totalSpacing = spacing * (habitColumns + 2); // Before day, between each, after last
+    final totalSpacing =
+        spacing * (habitColumns + 2); // Before day, between each, after last
     final availableWidthForHabits = screenWidth - dayColumnWidth - totalSpacing;
     final habitColumnWidth = availableWidthForHabits / habitColumns;
     final starSize = (habitColumnWidth * 0.5).clamp(12.0, 20.0);
@@ -120,21 +144,41 @@ class _MonthScreenState extends State<MonthScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Header row with habit colors
-        _buildHeaderRow(habits, dayColumnWidth, habitColumnWidth, circleSize, spacing),
+        _buildHeaderRow(
+          habits,
+          dayColumnWidth,
+          habitColumnWidth,
+          circleSize,
+          spacing,
+        ),
         const SizedBox(height: 16),
         const Divider(height: 1),
         const SizedBox(height: 8),
         // Grid with days and stars
         Expanded(
           child: SingleChildScrollView(
-            child: _buildGrid(viewModel, habits, daysInMonth, dayColumnWidth, habitColumnWidth, starSize, spacing),
+            child: _buildGrid(
+              viewModel,
+              habits,
+              daysInMonth,
+              dayColumnWidth,
+              habitColumnWidth,
+              starSize,
+              spacing,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildHeaderRow(List habits, double dayColumnWidth, double habitColumnWidth, double circleSize, double spacing) {
+  Widget _buildHeaderRow(
+    List habits,
+    double dayColumnWidth,
+    double habitColumnWidth,
+    double circleSize,
+    double spacing,
+  ) {
     return Row(
       children: [
         SizedBox(width: spacing),
@@ -179,14 +223,23 @@ class _MonthScreenState extends State<MonthScreen> {
     );
   }
 
-  Widget _buildGrid(HabitViewModel viewModel, List habits, int daysInMonth, double dayColumnWidth, double habitColumnWidth, double starSize, double spacing) {
+  Widget _buildGrid(
+    HabitViewModel viewModel,
+    List habits,
+    int daysInMonth,
+    double dayColumnWidth,
+    double habitColumnWidth,
+    double starSize,
+    double spacing,
+  ) {
     final today = DateTime.now();
     final currentDay = today.day;
-    final isCurrentMonth = _focusedMonth.year == today.year && _focusedMonth.month == today.month;
-    
+    final isCurrentMonth =
+        _focusedMonth.year == today.year && _focusedMonth.month == today.month;
+
     // Only show days up to today if viewing current month, otherwise show all days
     final maxDay = isCurrentMonth ? currentDay : daysInMonth;
-    
+
     return Column(
       children: List.generate(maxDay, (dayIndex) {
         // Count backwards from today/end of month
@@ -211,7 +264,9 @@ class _MonthScreenState extends State<MonthScreen> {
                   child: Text(
                     day.toString(),
                     style: GoogleFonts.nunito(
-                      color: isToday ? AppColors.primary : AppColors.textPrimary,
+                      color: isToday
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
                       fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                       fontSize: 14,
                     ),
@@ -221,9 +276,13 @@ class _MonthScreenState extends State<MonthScreen> {
               SizedBox(width: spacing),
               // Stars for each habit
               ...habits.map((habit) {
-                final progress = _getHabitProgressForDate(viewModel, habit, date);
+                final progress = _getHabitProgressForDate(
+                  viewModel,
+                  habit,
+                  date,
+                );
                 final color = Color(habit.color);
-                
+
                 return Row(
                   children: [
                     Container(
@@ -247,7 +306,11 @@ class _MonthScreenState extends State<MonthScreen> {
     );
   }
 
-  double _getHabitProgressForDate(HabitViewModel viewModel, dynamic habit, DateTime date) {
+  double _getHabitProgressForDate(
+    HabitViewModel viewModel,
+    dynamic habit,
+    DateTime date,
+  ) {
     final count = viewModel.getHabitCompletionCountForDate(habit.id, date);
     final progress = count / habit.targetCount;
     return progress.clamp(0.0, 1.0);

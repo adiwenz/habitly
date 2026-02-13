@@ -25,10 +25,10 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
   void _save() {
     if (_nameController.text.isNotEmpty && _selectedColor != null) {
       context.read<HabitViewModel>().addHabit(
-            _nameController.text,
-            _selectedColor!.value,
-            targetCount: _targetCount,
-          );
+        _nameController.text,
+        _selectedColor!.value,
+        targetCount: _targetCount,
+      );
       Navigator.pop(context);
     }
   }
@@ -52,7 +52,10 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
           children: [
             Text(
               "What do you want to do?",
-              style: GoogleFonts.nunito(fontSize: 18, fontWeight: FontWeight.bold),
+              style: GoogleFonts.nunito(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -73,7 +76,10 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             const SizedBox(height: 32),
             Text(
               "How many times a day?",
-              style: GoogleFonts.nunito(fontSize: 18, fontWeight: FontWeight.bold),
+              style: GoogleFonts.nunito(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 16),
             Row(
@@ -87,7 +93,10 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                 const SizedBox(width: 24),
                 Text(
                   "$_targetCount",
-                  style: GoogleFonts.nunito(fontSize: 24, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.nunito(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(width: 24),
                 _buildCounterButton(
@@ -101,7 +110,10 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             const SizedBox(height: 32),
             Text(
               "Pick a color",
-              style: GoogleFonts.nunito(fontSize: 18, fontWeight: FontWeight.bold),
+              style: GoogleFonts.nunito(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 16),
             Center(
@@ -129,11 +141,13 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                                   color: color.withOpacity(0.4),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
-                                )
+                                ),
                               ]
                             : null,
                       ),
-                      transform: isSelected ? Matrix4.diagonal3Values(1.1, 1.1, 1.0) : Matrix4.identity(),
+                      transform: isSelected
+                          ? Matrix4.diagonal3Values(1.1, 1.1, 1.0)
+                          : Matrix4.identity(),
                     ),
                   );
                 }).toList(),
@@ -157,7 +171,10 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                 ),
                 child: Text(
                   "Save Habit",
-                  style: GoogleFonts.nunito(fontSize: 16, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.nunito(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -167,7 +184,10 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     );
   }
 
-  Widget _buildCounterButton({required IconData icon, required VoidCallback onTap}) {
+  Widget _buildCounterButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(50),

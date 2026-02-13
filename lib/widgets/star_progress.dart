@@ -15,17 +15,9 @@ class StarProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (progress == 0.0) {
-      return Icon(
-        Icons.star_border,
-        color: color.withOpacity(0.3),
-        size: size,
-      );
+      return Icon(Icons.star_border, color: color.withOpacity(0.3), size: size);
     } else if (progress >= 1.0) {
-      return Icon(
-        Icons.star,
-        color: color,
-        size: size,
-      );
+      return Icon(Icons.star, color: color, size: size);
     } else {
       // Partial fill using stack
       return SizedBox(
@@ -33,18 +25,10 @@ class StarProgress extends StatelessWidget {
         height: size,
         child: Stack(
           children: [
-            Icon(
-              Icons.star_border,
-              color: color.withOpacity(0.3),
-              size: size,
-            ),
+            Icon(Icons.star_border, color: color.withOpacity(0.3), size: size),
             ClipRect(
               clipper: _PartialStarClipper(progress),
-              child: Icon(
-                Icons.star,
-                color: color,
-                size: size,
-              ),
+              child: Icon(Icons.star, color: color, size: size),
             ),
           ],
         ),

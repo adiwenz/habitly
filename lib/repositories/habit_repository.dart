@@ -15,7 +15,7 @@ class HabitRepository {
   }
 
   Future<void> updateHabit(Habit habit) async {
-    await habit.save(); 
+    await habit.save();
   }
 
   Future<void> deleteHabit(String id) async {

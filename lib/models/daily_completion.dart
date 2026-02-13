@@ -8,10 +8,7 @@ class DailyCompletion extends HiveObject {
   @HiveField(1)
   List<String> completedHabitIds;
 
-  DailyCompletion({
-    required this.dateKey,
-    required this.completedHabitIds,
-  });
+  DailyCompletion({required this.dateKey, required this.completedHabitIds});
 }
 
 class DailyCompletionAdapter extends TypeAdapter<DailyCompletion> {

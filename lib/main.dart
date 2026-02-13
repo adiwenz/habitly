@@ -13,39 +13,43 @@ import 'utils/app_colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize Hive
   await Hive.initFlutter();
-  
+
   // Register Adapters
   Hive.registerAdapter(HabitAdapter());
   Hive.registerAdapter(DailyCompletionAdapter());
-  
+
   // Open Boxes
   final habitBox = await Hive.openBox<Habit>('habits');
   final completionBox = await Hive.openBox<DailyCompletion>('completions');
-  
+
   // Setup System UI Overlay Style for cleaner look
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+    ),
+  );
 
   runApp(
     MultiProvider(
       providers: [
-        Provider<HabitRepository>(
-          create: (_) => HabitRepository(habitBox),
-        ),
+        Provider<HabitRepository>(create: (_) => HabitRepository(habitBox)),
         Provider<CompletionRepository>(
           create: (_) => CompletionRepository(completionBox),
         ),
-        ChangeNotifierProxyProvider2<HabitRepository, CompletionRepository, HabitViewModel>(
+        ChangeNotifierProxyProvider2<
+          HabitRepository,
+          CompletionRepository,
+          HabitViewModel
+        >(
           create: (context) => HabitViewModel(
             context.read<HabitRepository>(),
             context.read<CompletionRepository>(),
           ),
-          update: (context, habitRepo, completionRepo, previous) => 
+          update: (context, habitRepo, completionRepo, previous) =>
               previous ?? HabitViewModel(habitRepo, completionRepo),
         ),
       ],
