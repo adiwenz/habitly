@@ -95,25 +95,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               ConfettiOverlay(controller: _confettiController),
-              Positioned(
-                bottom: 32,
-                right: 16,
-                left: 16,
-                child: Center(
-                  child: FloatingActionButton.extended(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const AddHabitScreen()),
-                      );
-                    },
-                    backgroundColor: AppColors.primary, // Vibrant pink for Add button
-                    foregroundColor: Colors.white,
-                    label: const Text("Add Habit"),
-                    icon: const Icon(Icons.add),
-                  ),
-                ),
-              ),
             ],
           ),
         );
