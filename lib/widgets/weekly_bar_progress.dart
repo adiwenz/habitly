@@ -41,7 +41,7 @@ class WeeklyBarProgress extends StatelessWidget {
                 children: [
                   // Bar
                   Container(
-                    width: isToday ? 8 : 6,
+                    width: isToday ? 12 : 12,
                     height: _calculateBarHeight(progress),
                     decoration: BoxDecoration(
                       color: _getBarColor(color, progress),

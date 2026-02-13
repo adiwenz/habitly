@@ -62,14 +62,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // const SizedBox(height: 8),
+
                     const SizedBox(height: 8),
-                    WeeklyBarProgress(
-                      weekProgress: _getWeekProgress(viewModel),
-                      dayColors: AppColors.weekRainbow,
-                      selectedDate: viewModel.selectedDate,
-                      onDayTap: (date) => viewModel.selectDate(date),
-                    ),
-                    const SizedBox(height: 16),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       child: Column(
@@ -79,6 +74,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    WeeklyBarProgress(
+                      weekProgress: _getWeekProgress(viewModel),
+                      dayColors: AppColors.weekRainbow,
+                      selectedDate: viewModel.selectedDate,
+                      onDayTap: (date) => viewModel.selectDate(date),
+                    ), 
                     const SizedBox(height: 24),
                     Expanded(
                       child: Padding(
