@@ -63,7 +63,7 @@ class RevenueCatService {
     }
   }
 
-  /// Check if user has the "Teset Pro" entitlement
+  /// Check if user has the "Happybit Pro" entitlement
   bool hasProEntitlement() {
     if (_cachedCustomerInfo == null) return false;
     

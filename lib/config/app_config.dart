@@ -54,7 +54,7 @@ class AppConfig {
     // Default values for testing
     _config = {
       'REVENUECAT_API_KEY': 'test_XDbBvNXZFKESEsGAzjYnPheQwjV',
-      'REVENUECAT_ENTITLEMENT_ID': 'Teset Pro',
+      'REVENUECAT_ENTITLEMENT_ID': 'Happybit Pro',
     };
   }
 

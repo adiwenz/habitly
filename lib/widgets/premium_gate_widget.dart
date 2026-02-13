@@ -77,7 +77,7 @@ class PremiumGateWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Upgrade to Teset Pro to unlock',
+                  'Upgrade to Happybit Pro to unlock',
                   style: TextStyle(
                     color: Colors.white70,
                     fontSize: 14,

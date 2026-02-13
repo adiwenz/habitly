@@ -90,7 +90,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                   const SizedBox(height: 16),
                   
                   Text(
-                    'Thank you for subscribing to Teset Pro!',
+                    'Thank you for subscribing to Happybit Pro!',
                     style: GoogleFonts.nunito(
                       fontSize: 18,
                       color: AppColors.textSecondary,

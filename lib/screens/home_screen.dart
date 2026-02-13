@@ -125,50 +125,58 @@ class _HomeScreenState extends State<HomeScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              DateFormat('EEEE, MMM d').format(viewModel.selectedDate),
-              style: GoogleFonts.nunito(
-                color: AppColors.textSecondary,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                DateFormat('EEEE, MMM d').format(viewModel.selectedDate),
+                style: GoogleFonts.nunito(
+                  color: AppColors.textSecondary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            Row(
-              children: [
-                Text(
-                  "Your Habits",
-                  style: GoogleFonts.nunito(
-                    color: AppColors.textPrimary,
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      "Your Habits",
+                      style: GoogleFonts.nunito(
+                        color: AppColors.textPrimary,
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Consumer<SubscriptionProvider>(
-                  builder: (context, subscriptionProvider, _) {
-                    if (subscriptionProvider.hasProAccess) {
-                      return const PremiumBadge();
-                    }
-                    return const SizedBox.shrink();
-                  },
-                ),
-              ],
-            ),
-          ],
+
+                ],
+              ),
+            ],
+          ),
         ),
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
+            // Add habit button (on the right side)
             IconButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const MonthScreen()),
+              onPressed: () => _handleAddHabit(context, viewModel),
+              icon: const Icon(Icons.add, color: AppColors.primary),
+              tooltip: 'Add Habit',
+            ),
+            // Calendar button with premium gate
+            Consumer<SubscriptionProvider>(
+              builder: (context, subscriptionProvider, _) {
+                return IconButton(
+                  onPressed: () => _handleCalendarTap(context, subscriptionProvider.hasProAccess),
+                  icon: Icon(
+                    Icons.calendar_month_rounded,
+                    color: subscriptionProvider.hasProAccess ? AppColors.primary : AppColors.textSecondary,
+                  ),
+                  tooltip: subscriptionProvider.hasProAccess ? 'Calendar View' : 'Calendar View (Pro)',
                 );
               },
-              icon: const Icon(Icons.calendar_month_rounded, color: AppColors.primary),
             ),
             IconButton(
               onPressed: () => _showSettingsMenu(context),
@@ -227,117 +235,200 @@ class _HomeScreenState extends State<HomeScreen> {
         final completionCount = viewModel.getHabitCompletionCount(habit.id);
         final isCompleted = completionCount >= habit.targetCount;
         final color = Color(habit.color);
-
-        return Padding(
+        
+        // Check if this habit is locked for free users (6th habit and beyond)
+        return Consumer<SubscriptionProvider>(
           key: ValueKey(habit.id),
-          padding: const EdgeInsets.only(bottom: 12.0),
-          child: InkWell(
-            onTap: () async {
-              if (habit.targetCount > 1) {
-                  _showMultiCountDialog(context, viewModel, habit, completionCount);
-              } else {
-                  await viewModel.toggleCompletion(habit.id);
-                  // Check directly from VM after update to ensure consistency
-                  if (viewModel.isHabitCompleted(habit.id) && !isCompleted) {
-                       // Just completed
-                       final progress = viewModel.getCompletionProgress(viewModel.selectedDate);
-                       final isAllDone = progress == 1.0 && habits.isNotEmpty;
-                       
-                       _onHabitComplete(isAllDone);
-    
-                       if (isAllDone) {
-                         _confettiController.play();
-                       }
-                  }
-              }
-            },
-            borderRadius: BorderRadius.circular(16),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
-              decoration: BoxDecoration(
-                color: isCompleted ? color : color.withOpacity(0.15), // Whole bar colored
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: color.withOpacity(isCompleted ? 1.0 : 0.5),
-                  width: 1,
-                ),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  // Checkbox/Indicator
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isCompleted 
-                          ? Colors.white.withOpacity(0.9) 
-                          : Colors.transparent, 
-                      border: Border.all(
-                        color: isCompleted ? Colors.white : color,
-                        width: 2,
-                      ),
-                    ),
-                    child: Center(
-                      child: isCompleted
-                          ? Icon(Icons.check, color: color, size: 20)
-                          : (habit.targetCount > 1 
-                              ? Text(
-                                  "$completionCount",
-                                  style: GoogleFonts.nunito(
-                                    color: color, 
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12
+          builder: (context, subscriptionProvider, _) {
+            final hasProAccess = subscriptionProvider.hasProAccess;
+            final isLocked = !hasProAccess && index >= 5; // Lock habits 6+ for free users
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: Opacity(
+                opacity: isLocked ? 0.4 : 1.0, // Gray out locked habits
+                child: InkWell(
+                  onTap: isLocked 
+                    ? () {
+                        // Show upgrade dialog for locked habits
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            backgroundColor: AppColors.background,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                            title: Row(
+                              children: [
+                                const Icon(Icons.star, color: Color(0xFFFFD700), size: 28),
+                                const SizedBox(width: 12),
+                                Text(
+                                  'Premium Feature',
+                                  style: GoogleFonts.nunito(fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
+                            content: Text(
+                              'You have more than 5 habits. Upgrade to Happybit Pro to track unlimited habits!',
+                              style: GoogleFonts.nunito(),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: Text(
+                                  'Maybe Later',
+                                  style: GoogleFonts.nunito(color: AppColors.textSecondary),
+                                ),
+                              ),
+                              ElevatedButton(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const PaywallScreen(),
+                                      fullscreenDialog: true,
+                                    ),
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primary,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
-                                )
-                              : null),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          habit.name,
-                          style: GoogleFonts.nunito(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: isCompleted ? AppColors.textSecondary : AppColors.textPrimary,
-                            decoration: isCompleted ? TextDecoration.lineThrough : null,
+                                ),
+                                child: Text(
+                                  'Upgrade to Pro',
+                                  style: GoogleFonts.nunito(color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                    : () async {
+                        if (habit.targetCount > 1) {
+                            _showMultiCountDialog(context, viewModel, habit, completionCount);
+                        } else {
+                            await viewModel.toggleCompletion(habit.id);
+                            // Check directly from VM after update to ensure consistency
+                            if (viewModel.isHabitCompleted(habit.id) && !isCompleted) {
+                                 // Just completed
+                                 final progress = viewModel.getCompletionProgress(viewModel.selectedDate);
+                                 final isAllDone = progress == 1.0 && habits.isNotEmpty;
+                                 
+                                 _onHabitComplete(isAllDone);
+              
+                                 if (isAllDone) {
+                                   _confettiController.play();
+                                 }
+                            }
+                        }
+                      },
+                  borderRadius: BorderRadius.circular(16),
+                  child: Stack(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                        decoration: BoxDecoration(
+                          color: isCompleted ? color : color.withOpacity(0.15), // Whole bar colored
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: color.withOpacity(isCompleted ? 1.0 : 0.5),
+                            width: 1,
                           ),
                         ),
-                        if (habit.targetCount > 1)
-                          Text(
-                            "Goal: $completionCount / ${habit.targetCount}",
-                            style: GoogleFonts.nunito(
-                              fontSize: 12,
-                              color: isCompleted ? AppColors.textSecondary.withOpacity(0.7) : AppColors.textSecondary,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        child: Row(
+                          children: [
+                            // Checkbox/Indicator
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isCompleted 
+                                    ? Colors.white.withOpacity(0.9) 
+                                    : Colors.transparent, 
+                                border: Border.all(
+                                  color: isCompleted ? Colors.white : color,
+                                  width: 2,
+                                ),
+                              ),
+                              child: Center(
+                                child: isCompleted
+                                    ? Icon(Icons.check, color: color, size: 20)
+                                    : (habit.targetCount > 1 
+                                        ? Text(
+                                            "$completionCount",
+                                            style: GoogleFonts.nunito(
+                                              color: color, 
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 12
+                                            ),
+                                          )
+                                        : null),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    habit.name,
+                                    style: GoogleFonts.nunito(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                      color: isCompleted ? AppColors.textSecondary : AppColors.textPrimary,
+                                      decoration: isCompleted ? TextDecoration.lineThrough : null,
+                                    ),
+                                  ),
+                                  if (habit.targetCount > 1)
+                                    Text(
+                                      "Goal: $completionCount / ${habit.targetCount}",
+                                      style: GoogleFonts.nunito(
+                                        fontSize: 12,
+                                        color: isCompleted ? AppColors.textSecondary.withOpacity(0.7) : AppColors.textSecondary,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            // Dedicated Edit Button (Hamburger)
+                            IconButton(
+                              icon: Icon(Icons.more_vert, color: isCompleted ? AppColors.textSecondary : AppColors.textPrimary),
+                              onPressed: () => _showEditDialog(context, viewModel, habit),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Lock icon overlay for locked habits
+                      if (isLocked)
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.6),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.lock,
+                              color: Colors.white,
+                              size: 16,
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
-                  // Dedicated Edit Button (Hamburger)
-                  IconButton(
-                    onPressed: () => _showEditDialog(context, viewModel, habit),
-                    icon: Icon(
-                      Icons.menu, // Hamburger icon
-                      size: 20, 
-                      color: isCompleted ? AppColors.textSecondary.withOpacity(0.6) : color.withOpacity(0.8)
-                    ),
-                    constraints: const BoxConstraints(),
-                    padding: EdgeInsets.zero,
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         );
-      },
+      }
     );
   }
 
@@ -612,6 +703,139 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  void _handleCalendarTap(BuildContext context, bool hasProAccess) {
+    if (hasProAccess) {
+      // Allow access to calendar view
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const MonthScreen()),
+      );
+    } else {
+      // Show premium upgrade dialog
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: AppColors.background,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: Row(
+            children: [
+              const Icon(Icons.star, color: Color(0xFFFFD700), size: 28),
+              const SizedBox(width: 12),
+              Text(
+                'Premium Feature',
+                style: GoogleFonts.nunito(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          content: Text(
+            'Calendar view is a premium feature. Upgrade to Happybit Pro to unlock unlimited access to your habit history!',
+            style: GoogleFonts.nunito(),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                'Maybe Later',
+                style: GoogleFonts.nunito(color: AppColors.textSecondary),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PaywallScreen(),
+                    fullscreenDialog: true,
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                'Upgrade to Pro',
+                style: GoogleFonts.nunito(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+  }
+
+  void _handleAddHabit(BuildContext context, HabitViewModel viewModel) {
+    final subscriptionProvider = Provider.of<SubscriptionProvider>(context, listen: false);
+    final hasProAccess = subscriptionProvider.hasProAccess;
+    final currentHabitCount = viewModel.habits.length;
+    
+    // Check if user has reached the free limit
+    if (!hasProAccess && currentHabitCount >= 5) {
+      // Show upgrade dialog
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: AppColors.background,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: Row(
+            children: [
+              const Icon(Icons.star, color: Color(0xFFFFD700), size: 28),
+              const SizedBox(width: 12),
+              Text(
+                'Habit Limit Reached',
+                style: GoogleFonts.nunito(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          content: Text(
+            'Free users can track up to 5 habits. Upgrade to Happybit Pro for unlimited habits and more premium features!',
+            style: GoogleFonts.nunito(),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                'Maybe Later',
+                style: GoogleFonts.nunito(color: AppColors.textSecondary),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PaywallScreen(),
+                    fullscreenDialog: true,
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                'Upgrade to Pro',
+                style: GoogleFonts.nunito(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      );
+    } else {
+      // Allow adding habit
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const AddHabitScreen()),
+      );
+    }
+  }
+
   void _showSettingsMenu(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -666,7 +890,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  hasProAccess ? 'Teset Pro' : 'Free Plan',
+                                  hasProAccess ? 'Happybit Pro' : 'Free Plan',
                                   style: GoogleFonts.nunito(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
@@ -684,6 +908,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                         : AppColors.textSecondary,
                                   ),
                                 ),
+                                Text(
+                                  hasProAccess ? 'Premium Plan' : 'Free Plan',
+                                  style: GoogleFonts.nunito(
+                                    fontSize: hasProAccess ? 16 : 14,
+                                    fontWeight: hasProAccess ? FontWeight.bold : FontWeight.w600,
+                                    color: hasProAccess ? const Color(0xFFFFD700) : AppColors.textSecondary,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -691,9 +923,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
                     
-                    // Upgrade Button (if not pro)
+                    // Upgrade to Pro button (only for free users)
                     if (!hasProAccess)
                       SizedBox(
                         width: double.infinity,
@@ -712,20 +944,28 @@ class _HomeScreenState extends State<HomeScreen> {
                             backgroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                           ),
-                          child: Text(
-                            'Upgrade to Pro',
-                            style: GoogleFonts.nunito(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.star, color: Colors.white),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Upgrade to Pro',
+                                style: GoogleFonts.nunito(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     
+                    if (!hasProAccess) const SizedBox(height: 12),
                     // Manage Subscription (if pro)
                     if (hasProAccess)
                       SizedBox(
